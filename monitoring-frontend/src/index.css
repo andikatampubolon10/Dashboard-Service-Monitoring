@@ -1,33 +1,94 @@
+@import '@fontsource-variable/plus-jakarta-sans';
+
 @tailwind base;
 @tailwind components;
 @tailwind utilities;
 
 @layer base {
+  /* Surface tokens as RGB channels so Tailwind opacity modifiers work. */
   :root {
-    --font-sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
-    --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace;
+    --canvas: 244 242 238; /* page background */
+    --surface: 255 255 255; /* cards, sidebar items */
+    --line: 231 226 218; /* hairline borders */
+    --ink: 28 25 22; /* primary text */
+    --muted: 126 119 108; /* secondary text */
+    --font-code: ui-monospace, SFMono-Regular, Menlo, Consolas, 'Liberation Mono', monospace;
+    color-scheme: light;
+  }
+
+  .dark {
+    --canvas: 23 21 19;
+    --surface: 33 30 26;
+    --line: 52 47 41;
+    --ink: 240 237 232;
+    --muted: 169 161 150;
+    color-scheme: dark;
   }
 
   body {
-    @apply bg-slate-100 text-slate-900 antialiased selection:bg-cyan-500 selection:text-white dark:bg-slate-950 dark:text-slate-100;
-    font-family: var(--font-sans);
+    @apply bg-canvas text-ink antialiased selection:bg-orange-200 selection:text-ink;
+    font-feature-settings: 'cv11', 'ss01';
   }
 
-  /* Custom subtle scrollbar */
+  /* Preflight gives <pre>/<code> the `mono` family, which is now the UI font. */
+  code,
+  kbd,
+  samp,
+  pre {
+    font-family: var(--font-code);
+  }
+
+  :focus-visible {
+    @apply outline-none ring-2 ring-orange-500/60 ring-offset-2 ring-offset-canvas;
+  }
+
   ::-webkit-scrollbar {
-    width: 6px;
-    height: 6px;
+    width: 8px;
+    height: 8px;
   }
-
   ::-webkit-scrollbar-track {
     background: transparent;
   }
-
   ::-webkit-scrollbar-thumb {
-    @apply bg-slate-300 dark:bg-slate-700 rounded-full;
+    @apply rounded-full bg-slate-300 dark:bg-slate-700;
+    border: 2px solid transparent;
+    background-clip: padding-box;
   }
-
   ::-webkit-scrollbar-thumb:hover {
     @apply bg-slate-400 dark:bg-slate-600;
+  }
+}
+
+@layer components {
+  /* Former monospace UI text: same font as the rest, but digits line up. */
+  .font-mono {
+    font-variant-numeric: tabular-nums;
+    letter-spacing: 0;
+  }
+
+  .card {
+    @apply rounded-3xl border border-line bg-surface shadow-card;
+  }
+
+  .eyebrow {
+    @apply text-[11px] font-semibold uppercase tracking-[0.08em] text-muted;
+  }
+
+  .btn {
+    @apply inline-flex items-center justify-center gap-2 rounded-full px-4 py-2 text-sm font-semibold transition-colors disabled:cursor-not-allowed disabled:opacity-50;
+  }
+  .btn-primary {
+    @apply btn bg-orange-600 text-white hover:bg-orange-700;
+  }
+  .btn-secondary {
+    @apply btn border border-line bg-surface text-ink hover:bg-slate-100 dark:hover:bg-slate-800;
+  }
+  .btn-danger {
+    @apply btn bg-rose-50 text-rose-700 hover:bg-rose-100 dark:bg-rose-500/10 dark:text-rose-300 dark:hover:bg-rose-500/20;
+  }
+
+  /* Pastel icon tile used in navigation and section headers. */
+  .icon-tile {
+    @apply inline-flex shrink-0 items-center justify-center rounded-xl;
   }
 }

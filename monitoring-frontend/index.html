@@ -1,12 +1,18 @@
 <!doctype html>
-<html lang="en" class="dark">
+<html lang="id">
   <head>
     <meta charset="UTF-8" />
     <link rel="icon" type="image/svg+xml" href="/vite.svg" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>OBSERVEPULSE — Service Monitoring Dashboard</title>
+    <title>INaAI Monitoring</title>
+    <script>
+      // Apply the saved theme before first paint so dark mode does not flash light.
+      try {
+        if (localStorage.getItem('inaai_theme') === 'dark') document.documentElement.classList.add('dark');
+      } catch (e) {}
+    </script>
   </head>
-  <body class="bg-slate-950 text-slate-100 antialiased font-sans min-h-screen">
+  <body>
     <div id="root"></div>
     <script type="module" src="/src/main.tsx"></script>
   </body>

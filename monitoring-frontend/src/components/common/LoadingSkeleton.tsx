@@ -1,7 +1,7 @@
 import React from 'react';
 
 export const CardSkeleton: React.FC = () => (
-  <div className="bg-white dark:bg-[#0e1424]/90 border border-slate-200 dark:border-slate-800/90 rounded-2xl p-5 shadow-sm dark:shadow-xl animate-pulse">
+  <div className="bg-white dark:bg-surface/90 border border-slate-200 dark:border-slate-800/90 rounded-2xl p-5 shadow-sm dark:shadow-xl animate-pulse">
     <div className="flex items-center justify-between">
       <div className="h-3.5 bg-slate-200 dark:bg-slate-800 rounded w-24"></div>
       <div className="h-3.5 bg-slate-200 dark:bg-slate-800 rounded w-12"></div>
@@ -12,7 +12,7 @@ export const CardSkeleton: React.FC = () => (
 );
 
 export const ChartSkeleton: React.FC<{ height?: string }> = ({ height = 'h-56' }) => (
-  <div className={`bg-white dark:bg-[#0e1424]/90 border border-slate-200 dark:border-slate-800/90 rounded-2xl p-5 shadow-sm dark:shadow-xl animate-pulse ${height} flex flex-col justify-between`}>
+  <div className={`bg-white dark:bg-surface/90 border border-slate-200 dark:border-slate-800/90 rounded-2xl p-5 shadow-sm dark:shadow-xl animate-pulse ${height} flex flex-col justify-between`}>
     <div className="flex items-center justify-between">
       <div className="h-4 bg-slate-200 dark:bg-slate-800 rounded w-40"></div>
       <div className="h-4 bg-slate-200 dark:bg-slate-800 rounded w-20"></div>
@@ -22,7 +22,7 @@ export const ChartSkeleton: React.FC<{ height?: string }> = ({ height = 'h-56' }
 );
 
 export const TableSkeleton: React.FC<{ rows?: number }> = ({ rows = 5 }) => (
-  <div className="bg-white dark:bg-[#0e1424]/90 border border-slate-200 dark:border-slate-800/90 rounded-2xl overflow-hidden shadow-sm dark:shadow-xl animate-pulse">
+  <div className="bg-white dark:bg-surface/90 border border-slate-200 dark:border-slate-800/90 rounded-2xl overflow-hidden shadow-sm dark:shadow-xl animate-pulse">
     <div className="p-4 border-b border-slate-200 dark:border-slate-800/80 flex items-center justify-between">
       <div className="h-4 bg-slate-200 dark:bg-slate-800 rounded w-48"></div>
       <div className="h-6 bg-slate-200 dark:bg-slate-800 rounded w-24"></div>

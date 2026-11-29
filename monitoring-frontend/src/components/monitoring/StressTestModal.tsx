@@ -386,7 +386,7 @@ export default function StressTestModal({ isOpen, onClose }: StressTestModalProp
               <button
                 type="button"
                 onClick={handleStart}
-                className="inline-flex items-center gap-2 rounded-xl bg-orange-500 px-6 py-3 text-xs font-extrabold text-white hover:bg-orange-600 transition-colors shadow-lg shadow-orange-500/25 cursor-pointer uppercase tracking-wider"
+                className="inline-flex items-center gap-2 rounded-xl bg-orange-500 px-6 py-3 text-xs font-extrabold text-white hover:bg-orange-600 transition-colors shadow-lg  cursor-pointer uppercase tracking-wider"
               >
                 <Play className="h-4 w-4 fill-white" /> JALANKAN STRESS TEST ({targetVUs} USER)
               </button>

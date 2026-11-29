@@ -257,7 +257,7 @@ export const ServiceOverviewTab: React.FC = () => {
       {/* ─── 1. TOP TELEMETRY KPI BANNER ────────────────────────────────────────── */}
       <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-3">
         {/* RPS Throughput */}
-        <div className="p-3.5 rounded-2xl bg-white dark:bg-[#0e1424]/90 border border-slate-200 dark:border-slate-800/90 shadow-sm">
+        <div className="p-3.5 rounded-2xl bg-white dark:bg-surface/90 border border-slate-200 dark:border-slate-800/90 shadow-sm">
           <div className="flex items-center justify-between text-slate-400 text-[11px] font-mono">
             <span>Throughput</span>
             <Activity className="w-3.5 h-3.5 text-cyan-500" />
@@ -271,7 +271,7 @@ export const ServiceOverviewTab: React.FC = () => {
         </div>
 
         {/* Latency P50 */}
-        <div className="p-3.5 rounded-2xl bg-white dark:bg-[#0e1424]/90 border border-slate-200 dark:border-slate-800/90 shadow-sm">
+        <div className="p-3.5 rounded-2xl bg-white dark:bg-surface/90 border border-slate-200 dark:border-slate-800/90 shadow-sm">
           <div className="flex items-center justify-between text-slate-400 text-[11px] font-mono">
             <span>Latency (p50)</span>
             <Clock className="w-3.5 h-3.5 text-emerald-500" />
@@ -285,7 +285,7 @@ export const ServiceOverviewTab: React.FC = () => {
         </div>
 
         {/* Latency P99 */}
-        <div className="p-3.5 rounded-2xl bg-white dark:bg-[#0e1424]/90 border border-slate-200 dark:border-slate-800/90 shadow-sm">
+        <div className="p-3.5 rounded-2xl bg-white dark:bg-surface/90 border border-slate-200 dark:border-slate-800/90 shadow-sm">
           <div className="flex items-center justify-between text-slate-400 text-[11px] font-mono">
             <span>Latency (p99)</span>
             <Zap className="w-3.5 h-3.5 text-amber-500" />
@@ -299,7 +299,7 @@ export const ServiceOverviewTab: React.FC = () => {
         </div>
 
         {/* Error Rate */}
-        <div className="p-3.5 rounded-2xl bg-white dark:bg-[#0e1424]/90 border border-slate-200 dark:border-slate-800/90 shadow-sm">
+        <div className="p-3.5 rounded-2xl bg-white dark:bg-surface/90 border border-slate-200 dark:border-slate-800/90 shadow-sm">
           <div className="flex items-center justify-between text-slate-400 text-[11px] font-mono">
             <span>Error Rate</span>
             <AlertTriangle className="w-3.5 h-3.5 text-rose-500" />
@@ -315,7 +315,7 @@ export const ServiceOverviewTab: React.FC = () => {
         </div>
 
         {/* Memory RSS */}
-        <div className="p-3.5 rounded-2xl bg-white dark:bg-[#0e1424]/90 border border-slate-200 dark:border-slate-800/90 shadow-sm">
+        <div className="p-3.5 rounded-2xl bg-white dark:bg-surface/90 border border-slate-200 dark:border-slate-800/90 shadow-sm">
           <div className="flex items-center justify-between text-slate-400 text-[11px] font-mono">
             <span>Memory RSS</span>
             <Database className="w-3.5 h-3.5 text-purple-500" />
@@ -329,7 +329,7 @@ export const ServiceOverviewTab: React.FC = () => {
         </div>
 
         {/* Connections & Sockets */}
-        <div className="p-3.5 rounded-2xl bg-white dark:bg-[#0e1424]/90 border border-slate-200 dark:border-slate-800/90 shadow-sm">
+        <div className="p-3.5 rounded-2xl bg-white dark:bg-surface/90 border border-slate-200 dark:border-slate-800/90 shadow-sm">
           <div className="flex items-center justify-between text-slate-400 text-[11px] font-mono">
             <span>Open Sockets</span>
             <Network className="w-3.5 h-3.5 text-cyan-500" />
@@ -344,7 +344,7 @@ export const ServiceOverviewTab: React.FC = () => {
       </div>
 
       {/* ─── DATABASE INSTANCES & CONNECTIVITY STATUS SECTION (OPTIONAL PER SERVICE) ─── */}
-      <div className="bg-white dark:bg-[#0e1424]/90 border border-slate-200 dark:border-slate-800/90 rounded-2xl p-6 shadow-sm dark:shadow-xl space-y-4">
+      <div className="bg-white dark:bg-surface/90 border border-slate-200 dark:border-slate-800/90 rounded-2xl p-6 shadow-sm dark:shadow-xl space-y-4">
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-3 border-b border-slate-100 dark:border-slate-800/80">
           <div className="flex items-center gap-2.5">
             <Database className="w-5 h-5 text-cyan-500 shrink-0" />
@@ -486,7 +486,7 @@ export const ServiceOverviewTab: React.FC = () => {
       </div>
 
       {/* ─── 2. GRAFIK REQUEST HARIAN (DAILY REQUESTS VOLUME TIMELINE) ──────────── */}
-      <div className="bg-white dark:bg-[#0e1424]/90 border border-slate-200 dark:border-slate-800/90 rounded-2xl p-6 shadow-sm dark:shadow-xl space-y-4">
+      <div className="bg-white dark:bg-surface/90 border border-slate-200 dark:border-slate-800/90 rounded-2xl p-6 shadow-sm dark:shadow-xl space-y-4">
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
           <div>
             <div className="flex items-center gap-2">
@@ -592,7 +592,7 @@ export const ServiceOverviewTab: React.FC = () => {
       {/* ─── 3. REAL-TIME CHARTS: THROUGHPUT & LATENCY PERCENTILES (2-COL) ────── */}
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
         {/* Left: Throughput (req/s) Timeline */}
-        <div className="bg-white dark:bg-[#0e1424]/90 border border-slate-200 dark:border-slate-800/90 rounded-2xl p-5 shadow-sm dark:shadow-xl space-y-4">
+        <div className="bg-white dark:bg-surface/90 border border-slate-200 dark:border-slate-800/90 rounded-2xl p-5 shadow-sm dark:shadow-xl space-y-4">
           <div className="flex items-center justify-between">
             <div>
               <div className="flex items-center gap-2">
@@ -632,7 +632,7 @@ export const ServiceOverviewTab: React.FC = () => {
         </div>
 
         {/* Right: Latency Percentiles (p50, p90, p95, p99) */}
-        <div className="bg-white dark:bg-[#0e1424]/90 border border-slate-200 dark:border-slate-800/90 rounded-2xl p-5 shadow-sm dark:shadow-xl space-y-4">
+        <div className="bg-white dark:bg-surface/90 border border-slate-200 dark:border-slate-800/90 rounded-2xl p-5 shadow-sm dark:shadow-xl space-y-4">
           <div className="flex items-center justify-between">
             <div>
               <div className="flex items-center gap-2">
@@ -675,7 +675,7 @@ export const ServiceOverviewTab: React.FC = () => {
       {/* ─── 4. ERRORS OVER TIME & SPECS (2-COL) ───────────────────────────────── */}
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
         {/* Left: Errors Over Time */}
-        <div className="bg-white dark:bg-[#0e1424]/90 border border-slate-200 dark:border-slate-800/90 rounded-2xl p-5 shadow-sm dark:shadow-xl space-y-4">
+        <div className="bg-white dark:bg-surface/90 border border-slate-200 dark:border-slate-800/90 rounded-2xl p-5 shadow-sm dark:shadow-xl space-y-4">
           <div className="flex items-center justify-between">
             <div>
               <div className="flex items-center gap-2">
@@ -715,7 +715,7 @@ export const ServiceOverviewTab: React.FC = () => {
         </div>
 
         {/* Right: Runtime & Connection Specs */}
-        <div className="bg-white dark:bg-[#0e1424]/90 border border-slate-200 dark:border-slate-800/90 rounded-2xl p-5 shadow-sm dark:shadow-xl space-y-3 font-mono text-xs">
+        <div className="bg-white dark:bg-surface/90 border border-slate-200 dark:border-slate-800/90 rounded-2xl p-5 shadow-sm dark:shadow-xl space-y-3 font-mono text-xs">
           <div className="flex items-center justify-between pb-2 border-b border-slate-100 dark:border-slate-800/80">
             <h3 className="font-bold text-slate-900 dark:text-white text-sm flex items-center gap-2">
               <Network className="w-4 h-4 text-cyan-500" />
@@ -766,7 +766,7 @@ export const ServiceOverviewTab: React.FC = () => {
       </div>
 
       {/* ─── 5. DAFTAR PATH / ENDPOINT YANG PERNAH DIAKSES ─────────────────────── */}
-      <div className="bg-white dark:bg-[#0e1424]/90 border border-slate-200 dark:border-slate-800/90 rounded-2xl p-6 shadow-sm dark:shadow-xl space-y-4">
+      <div className="bg-white dark:bg-surface/90 border border-slate-200 dark:border-slate-800/90 rounded-2xl p-6 shadow-sm dark:shadow-xl space-y-4">
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
           <div>
             <div className="flex items-center gap-2">
@@ -790,7 +790,7 @@ export const ServiceOverviewTab: React.FC = () => {
               placeholder="Cari path atau method..."
               value={endpointSearch}
               onChange={(e) => setEndpointSearch(e.target.value)}
-              className="w-full bg-slate-50 dark:bg-[#070b14] border border-slate-200 dark:border-slate-800 rounded-xl pl-9 pr-3 py-1.5 text-xs text-slate-800 dark:text-slate-200 font-mono focus:outline-none focus:border-cyan-500"
+              className="w-full bg-slate-50 dark:bg-canvas border border-slate-200 dark:border-slate-800 rounded-xl pl-9 pr-3 py-1.5 text-xs text-slate-800 dark:text-slate-200 font-mono focus:outline-none focus:border-cyan-500"
             />
           </div>
         </div>
@@ -802,7 +802,7 @@ export const ServiceOverviewTab: React.FC = () => {
           <div className="overflow-x-auto rounded-xl border border-slate-200 dark:border-slate-800/80">
             <table className="w-full text-left text-xs border-collapse">
               <thead>
-                <tr className="bg-slate-50 dark:bg-[#070b14] border-b border-slate-200 dark:border-slate-800 text-[11px] font-mono text-slate-500 dark:text-slate-400 uppercase tracking-wider">
+                <tr className="bg-slate-50 dark:bg-canvas border-b border-slate-200 dark:border-slate-800 text-[11px] font-mono text-slate-500 dark:text-slate-400 uppercase tracking-wider">
                   <th className="py-3 px-3.5 w-24">Method</th>
                   <th className="py-3 px-3.5">Path Route</th>
                   <th className="py-3 px-3.5 w-24 text-center">Status</th>
@@ -923,7 +923,7 @@ export const ServiceOverviewTab: React.FC = () => {
       </div>
 
       {/* ─── 6. LIVE REQUESTS LOG STREAM ───────────────────────────────────────── */}
-      <div className="bg-white dark:bg-[#0e1424]/90 border border-slate-200 dark:border-slate-800/90 rounded-2xl p-6 shadow-sm dark:shadow-xl space-y-4">
+      <div className="bg-white dark:bg-surface/90 border border-slate-200 dark:border-slate-800/90 rounded-2xl p-6 shadow-sm dark:shadow-xl space-y-4">
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
           <div>
             <div className="flex items-center gap-2">
@@ -945,7 +945,7 @@ export const ServiceOverviewTab: React.FC = () => {
             <select
               value={requestMethodFilter}
               onChange={(e) => setRequestMethodFilter(e.target.value)}
-              className="bg-slate-50 dark:bg-[#070b14] border border-slate-200 dark:border-slate-800 rounded-xl px-2.5 py-1.5 text-xs text-slate-800 dark:text-slate-200 font-mono focus:outline-none focus:border-cyan-500"
+              className="bg-slate-50 dark:bg-canvas border border-slate-200 dark:border-slate-800 rounded-xl px-2.5 py-1.5 text-xs text-slate-800 dark:text-slate-200 font-mono focus:outline-none focus:border-cyan-500"
             >
               <option value="ALL">ALL Methods</option>
               <option value="GET">GET</option>
@@ -962,7 +962,7 @@ export const ServiceOverviewTab: React.FC = () => {
                 placeholder="Cari path / client IP..."
                 value={requestSearch}
                 onChange={(e) => setRequestSearch(e.target.value)}
-                className="bg-slate-50 dark:bg-[#070b14] border border-slate-200 dark:border-slate-800 rounded-xl pl-9 pr-3 py-1.5 text-xs text-slate-800 dark:text-slate-200 font-mono focus:outline-none focus:border-cyan-500"
+                className="bg-slate-50 dark:bg-canvas border border-slate-200 dark:border-slate-800 rounded-xl pl-9 pr-3 py-1.5 text-xs text-slate-800 dark:text-slate-200 font-mono focus:outline-none focus:border-cyan-500"
               />
             </div>
 
@@ -984,7 +984,7 @@ export const ServiceOverviewTab: React.FC = () => {
           <div className="overflow-x-auto rounded-xl border border-slate-200 dark:border-slate-800/80">
             <table className="w-full text-left text-xs border-collapse">
               <thead>
-                <tr className="bg-slate-50 dark:bg-[#070b14] border-b border-slate-200 dark:border-slate-800 text-[11px] font-mono text-slate-500 dark:text-slate-400 uppercase tracking-wider">
+                <tr className="bg-slate-50 dark:bg-canvas border-b border-slate-200 dark:border-slate-800 text-[11px] font-mono text-slate-500 dark:text-slate-400 uppercase tracking-wider">
                   <th className="py-3 px-3.5 w-24">Method</th>
                   <th className="py-3 px-3.5">Request Path</th>
                   <th className="py-3 px-3.5 w-24 text-center">Status</th>

@@ -528,9 +528,9 @@ export const ServerListPage: React.FC = () => {
       return <ArrowUpDown className="w-3 h-3 text-slate-400 opacity-50 ml-1 inline-block shrink-0" />;
     }
     return sortAsc ? (
-      <span className="text-cyan-400 font-bold ml-1">&uarr;</span>
+      <span className="text-cyan-600 dark:text-cyan-400 font-bold ml-1">&uarr;</span>
     ) : (
-      <span className="text-cyan-400 font-bold ml-1">&darr;</span>
+      <span className="text-cyan-600 dark:text-cyan-400 font-bold ml-1">&darr;</span>
     );
   };
 
@@ -546,7 +546,7 @@ export const ServerListPage: React.FC = () => {
           <div className="flex items-center gap-3">
             <Link
               to="/projects"
-              className="p-2.5 rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-[#111827] hover:bg-slate-50 dark:hover:bg-slate-800 text-slate-500 hover:text-slate-800 dark:hover:text-white transition shadow-sm"
+              className="p-2.5 rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-surface hover:bg-slate-50 dark:hover:bg-slate-800 text-slate-500 hover:text-slate-800 dark:hover:text-white transition shadow-sm"
               title="Kembali ke Daftar Projek"
             >
               <ArrowLeft className="w-4 h-4" />
@@ -563,18 +563,14 @@ export const ServerListPage: React.FC = () => {
                 )}
               </div>
               <p className="text-xs text-slate-500 dark:text-slate-400 mt-1">
-                Infrastructure hosts dan utilisasi resource untuk projek <span className="font-semibold text-slate-700 dark:text-slate-300">{project ? project.name : ''}</span>
+                Ketersediaan dan pemakaian resource host untuk projek <span className="font-semibold text-slate-700 dark:text-slate-300">{project ? project.name : ''}</span>
               </p>
             </div>
           </div>
         ) : (
           <div>
-            <h1 className="text-2xl font-bold text-slate-900 dark:text-white tracking-tight">
-              Servers
-            </h1>
-            <p className="text-xs text-slate-500 dark:text-slate-400 mt-1">
-              Infrastructure hosts and resource utilization
-            </p>
+            <h1 className="text-4xl font-bold tracking-tight text-ink">Server</h1>
+            <p className="mt-1 text-[15px] text-muted">Ketersediaan dan pemakaian resource tiap host.</p>
           </div>
         )}
 
@@ -597,7 +593,7 @@ export const ServerListPage: React.FC = () => {
                   setFormSuccess(null);
                   setShowAddServerModal(true);
                 }}
-                className="inline-flex items-center gap-2 px-3.5 py-2 rounded-xl bg-orange-600 hover:bg-orange-700 text-white text-xs font-bold font-mono transition shadow-sm shadow-orange-600/20"
+                className="inline-flex items-center gap-2 px-3.5 py-2 rounded-xl bg-orange-600 hover:bg-orange-700 text-white text-xs font-bold font-mono transition shadow-sm "
                 title="Daftarkan server target baru (Zero-Config Probe / SSH)"
               >
                 <Plus className="w-4 h-4" />
@@ -621,7 +617,7 @@ export const ServerListPage: React.FC = () => {
             value={searchQuery}
             onChange={(e) => setSearchQuery(e.target.value)}
             placeholder="Search servers..."
-            className="w-full bg-white dark:bg-[#111827]/80 border border-slate-200 dark:border-slate-800 rounded-xl pl-9 pr-4 py-2 text-xs text-slate-900 dark:text-white placeholder-slate-400 dark:placeholder-slate-500 focus:outline-none focus:border-cyan-500 shadow-sm transition font-mono"
+            className="w-full bg-white dark:bg-surface/80 border border-slate-200 dark:border-slate-800 rounded-xl pl-9 pr-4 py-2 text-xs text-slate-900 dark:text-white placeholder-slate-400 dark:placeholder-slate-500 focus:outline-none focus:border-cyan-500 shadow-sm transition font-mono"
           />
         </div>
         <div className="flex items-center gap-3">
@@ -652,7 +648,7 @@ export const ServerListPage: React.FC = () => {
       </div>
 
       {/* Servers Telemetry Table matching screenshot */}
-      <div className="bg-white dark:bg-[#0e1424]/90 border border-slate-200 dark:border-slate-800/90 rounded-2xl overflow-hidden shadow-sm dark:shadow-xl">
+      <div className="bg-white dark:bg-surface/90 border border-slate-200 dark:border-slate-800/90 rounded-2xl overflow-hidden shadow-sm dark:shadow-xl">
         {isLoading ? (
           <div className="p-6">
             <TableSkeleton rows={4} />
@@ -938,7 +934,7 @@ export const ServerListPage: React.FC = () => {
 
                               {/* Services Table */}
                               {serverServices.length > 0 ? (
-                                <div className="overflow-hidden rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-[#0d1322] shadow-xs">
+                                <div className="overflow-hidden rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-surface shadow-xs">
                                   <table className="w-full text-left border-collapse">
                                     <thead>
                                       <tr className="bg-slate-50 dark:bg-slate-900/60 border-b border-slate-200 dark:border-slate-800 text-[10px] font-bold text-slate-500 dark:text-slate-400 uppercase tracking-wider">
@@ -1051,7 +1047,7 @@ export const ServerListPage: React.FC = () => {
                                     {server.databases.map((db, idx) => (
                                       <div
                                         key={idx}
-                                        className="flex items-center justify-between p-2.5 rounded-lg border border-slate-200 dark:border-slate-800 bg-white dark:bg-[#0d1322]"
+                                        className="flex items-center justify-between p-2.5 rounded-lg border border-slate-200 dark:border-slate-800 bg-white dark:bg-surface"
                                       >
                                         <div className="flex items-center gap-2">
                                           <span className="w-2 h-2 rounded-full bg-emerald-500" />
@@ -1120,13 +1116,13 @@ export const ServerListPage: React.FC = () => {
             <label className="block text-slate-700 dark:text-slate-300 font-bold uppercase tracking-wider text-[11px]">
               Metode Koneksi &amp; Auto-Discovery
             </label>
-            <div className="grid grid-cols-2 gap-2 p-1 bg-slate-100 dark:bg-[#111827] rounded-xl border border-slate-200 dark:border-slate-800">
+            <div className="grid grid-cols-2 gap-2 p-1 bg-slate-100 dark:bg-surface rounded-xl border border-slate-200 dark:border-slate-800">
               <button
                 type="button"
                 onClick={() => setDiscoveryMode('probe')}
                 className={`py-2 px-3 rounded-lg flex items-center justify-center gap-2 text-xs font-bold transition ${
                   discoveryMode === 'probe'
-                    ? 'bg-white dark:bg-[#1e293b] text-cyan-600 dark:text-cyan-400 shadow-sm border border-slate-200 dark:border-slate-700'
+                    ? 'bg-white dark:bg-slate-800 text-cyan-600 dark:text-cyan-400 shadow-sm border border-slate-200 dark:border-slate-700'
                     : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white'
                 }`}
               >
@@ -1139,7 +1135,7 @@ export const ServerListPage: React.FC = () => {
                 onClick={() => setDiscoveryMode('ssh')}
                 className={`py-2 px-3 rounded-lg flex items-center justify-center gap-2 text-xs font-bold transition ${
                   discoveryMode === 'ssh'
-                    ? 'bg-white dark:bg-[#1e293b] text-cyan-600 dark:text-cyan-400 shadow-sm border border-slate-200 dark:border-slate-700'
+                    ? 'bg-white dark:bg-slate-800 text-cyan-600 dark:text-cyan-400 shadow-sm border border-slate-200 dark:border-slate-700'
                     : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white'
                 }`}
               >
@@ -1150,7 +1146,7 @@ export const ServerListPage: React.FC = () => {
           </div>
 
           {/* Network Host & Discovery Parameters */}
-          <div className="p-4 rounded-xl bg-slate-50/70 dark:bg-[#0f172a]/60 border border-slate-200 dark:border-slate-800 space-y-3">
+          <div className="p-4 rounded-xl bg-slate-50/70 dark:bg-surface/60 border border-slate-200 dark:border-slate-800 space-y-3">
             <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
               <div className="sm:col-span-2 space-y-1.5">
                 <label className="block text-slate-700 dark:text-slate-300 font-bold uppercase tracking-wider text-[11px]">
@@ -1162,7 +1158,7 @@ export const ServerListPage: React.FC = () => {
                   placeholder="e.g. 16.171.70.224, 192.168.1.105 atau localhost"
                   value={formData.host}
                   onChange={(e) => setFormData({ ...formData, host: e.target.value })}
-                  className="w-full bg-white dark:bg-[#111827] border border-slate-300 dark:border-slate-700 rounded-xl px-3.5 py-2 text-xs text-slate-900 dark:text-white focus:outline-none focus:border-cyan-500 shadow-sm"
+                  className="w-full bg-white dark:bg-surface border border-slate-300 dark:border-slate-700 rounded-xl px-3.5 py-2 text-xs text-slate-900 dark:text-white focus:outline-none focus:border-cyan-500 shadow-sm"
                 />
               </div>
 
@@ -1177,7 +1173,7 @@ export const ServerListPage: React.FC = () => {
                     max="65535"
                     value={sshConfig.sshPort}
                     onChange={(e) => setSshConfig({ ...sshConfig, sshPort: e.target.value })}
-                    className="w-full bg-white dark:bg-[#111827] border border-slate-300 dark:border-slate-700 rounded-xl px-3.5 py-2 text-xs text-slate-900 dark:text-white focus:outline-none focus:border-cyan-500 shadow-sm"
+                    className="w-full bg-white dark:bg-surface border border-slate-300 dark:border-slate-700 rounded-xl px-3.5 py-2 text-xs text-slate-900 dark:text-white focus:outline-none focus:border-cyan-500 shadow-sm"
                   />
                 </div>
               ) : (
@@ -1192,7 +1188,7 @@ export const ServerListPage: React.FC = () => {
                     placeholder="9100"
                     value={formData.port}
                     onChange={(e) => setFormData({ ...formData, port: e.target.value })}
-                    className="w-full bg-white dark:bg-[#111827] border border-slate-300 dark:border-slate-700 rounded-xl px-3.5 py-2 text-xs text-slate-900 dark:text-white focus:outline-none focus:border-cyan-500 shadow-sm"
+                    className="w-full bg-white dark:bg-surface border border-slate-300 dark:border-slate-700 rounded-xl px-3.5 py-2 text-xs text-slate-900 dark:text-white focus:outline-none focus:border-cyan-500 shadow-sm"
                   />
                 </div>
               )}
@@ -1210,7 +1206,7 @@ export const ServerListPage: React.FC = () => {
                       placeholder="e.g. ubuntu atau ec2-user"
                       value={sshConfig.username}
                       onChange={(e) => setSshConfig({ ...sshConfig, username: e.target.value })}
-                      className="w-full bg-white dark:bg-[#111827] border border-slate-300 dark:border-slate-700 rounded-xl px-3.5 py-2 text-xs text-slate-900 dark:text-white focus:outline-none focus:border-cyan-500 shadow-sm"
+                      className="w-full bg-white dark:bg-surface border border-slate-300 dark:border-slate-700 rounded-xl px-3.5 py-2 text-xs text-slate-900 dark:text-white focus:outline-none focus:border-cyan-500 shadow-sm"
                     />
                   </div>
                   <div className="space-y-1.5">
@@ -1222,7 +1218,7 @@ export const ServerListPage: React.FC = () => {
                       placeholder="Password user SSH (jika ada)"
                       value={sshConfig.password}
                       onChange={(e) => setSshConfig({ ...sshConfig, password: e.target.value })}
-                      className="w-full bg-white dark:bg-[#111827] border border-slate-300 dark:border-slate-700 rounded-xl px-3.5 py-2 text-xs text-slate-900 dark:text-white focus:outline-none focus:border-cyan-500 shadow-sm"
+                      className="w-full bg-white dark:bg-surface border border-slate-300 dark:border-slate-700 rounded-xl px-3.5 py-2 text-xs text-slate-900 dark:text-white focus:outline-none focus:border-cyan-500 shadow-sm"
                     />
                   </div>
                 </div>
@@ -1256,7 +1252,7 @@ export const ServerListPage: React.FC = () => {
                     placeholder="Paste isi file .pem di sini (atau klik 'Pilih File .pem' di atas). Default AWS EC2 Ubuntu hanya menerima SSH Key."
                     value={sshConfig.privateKey}
                     onChange={(e) => setSshConfig({ ...sshConfig, privateKey: e.target.value })}
-                    className="w-full bg-white dark:bg-[#111827] border border-slate-300 dark:border-slate-700 rounded-xl px-3.5 py-2 text-[11px] font-mono text-slate-900 dark:text-white focus:outline-none focus:border-cyan-500 shadow-sm resize-none"
+                    className="w-full bg-white dark:bg-surface border border-slate-300 dark:border-slate-700 rounded-xl px-3.5 py-2 text-[11px] font-mono text-slate-900 dark:text-white focus:outline-none focus:border-cyan-500 shadow-sm resize-none"
                   />
                 </div>
               </div>
@@ -1283,7 +1279,7 @@ export const ServerListPage: React.FC = () => {
                   </>
                 ) : (
                   <>
-                    <Sparkles className="w-3.5 h-3.5 text-cyan-200" />
+                    <Sparkles className="w-3.5 h-3.5 text-cyan-700 dark:text-cyan-200" />
                     <span>Tes &amp; Auto-Detect Service</span>
                   </>
                 )}
@@ -1309,7 +1305,7 @@ export const ServerListPage: React.FC = () => {
               {/* Hardware Specs Preview */}
               {discoveredData.spec && (
                 <div className="grid grid-cols-3 gap-2">
-                  <div className="p-2.5 rounded-lg bg-white dark:bg-[#111827] border border-slate-200 dark:border-slate-800 text-center">
+                  <div className="p-2.5 rounded-lg bg-white dark:bg-surface border border-slate-200 dark:border-slate-800 text-center">
                     <div className="text-[10px] text-slate-400 flex items-center justify-center gap-1">
                       <Cpu className="w-3 h-3 text-cyan-500" />
                       <span>CPU</span>
@@ -1319,7 +1315,7 @@ export const ServerListPage: React.FC = () => {
                     </div>
                   </div>
 
-                  <div className="p-2.5 rounded-lg bg-white dark:bg-[#111827] border border-slate-200 dark:border-slate-800 text-center">
+                  <div className="p-2.5 rounded-lg bg-white dark:bg-surface border border-slate-200 dark:border-slate-800 text-center">
                     <div className="text-[10px] text-slate-400 flex items-center justify-center gap-1">
                       <HardDrive className="w-3 h-3 text-emerald-500" />
                       <span>RAM</span>
@@ -1329,7 +1325,7 @@ export const ServerListPage: React.FC = () => {
                     </div>
                   </div>
 
-                  <div className="p-2.5 rounded-lg bg-white dark:bg-[#111827] border border-slate-200 dark:border-slate-800 text-center">
+                  <div className="p-2.5 rounded-lg bg-white dark:bg-surface border border-slate-200 dark:border-slate-800 text-center">
                     <div className="text-[10px] text-slate-400 flex items-center justify-center gap-1">
                       <Layers className="w-3 h-3 text-amber-500" />
                       <span>Disk SSD</span>
@@ -1360,7 +1356,7 @@ export const ServerListPage: React.FC = () => {
                     >
                       Pilih Semua
                     </button>
-                    <span className="text-slate-300 dark:text-slate-700">&bull;</span>
+                    <span className="text-slate-700 dark:text-slate-300 dark:text-slate-700">&bull;</span>
                     <button
                       type="button"
                       onClick={deselectAllDiscoveredServices}
@@ -1372,7 +1368,7 @@ export const ServerListPage: React.FC = () => {
                 </div>
 
                 {discoveredData.services.length === 0 ? (
-                  <div className="p-3 text-center text-slate-500 text-[11px] bg-white dark:bg-[#111827] rounded-lg border border-slate-200 dark:border-slate-800">
+                  <div className="p-3 text-center text-slate-500 text-[11px] bg-white dark:bg-surface rounded-lg border border-slate-200 dark:border-slate-800">
                     Tidak ada port listening aktif yang terdeteksi di host ini. Pastikan IP dan firewall / security group port terbuka.
                   </div>
                 ) : (
@@ -1386,7 +1382,7 @@ export const ServerListPage: React.FC = () => {
                           className={`p-2.5 rounded-lg border flex items-center justify-between gap-2 cursor-pointer transition select-none ${
                             isSelected
                               ? 'bg-emerald-500/10 border-emerald-500/40 text-emerald-900 dark:text-emerald-100 shadow-sm'
-                              : 'bg-white dark:bg-[#111827] border-slate-200 dark:border-slate-800 hover:border-slate-300 opacity-60'
+                              : 'bg-white dark:bg-surface border-slate-200 dark:border-slate-800 hover:border-slate-300 opacity-60'
                           }`}
                         >
                           <div className="flex items-center gap-2.5 min-w-0">
@@ -1444,7 +1440,7 @@ export const ServerListPage: React.FC = () => {
                 placeholder="e.g. Node-EC2-01"
                 value={formData.name}
                 onChange={(e) => setFormData({ ...formData, name: e.target.value })}
-                className="w-full bg-slate-50 dark:bg-[#111827] border border-slate-300 dark:border-slate-700 rounded-xl px-3 py-2 text-xs text-slate-900 dark:text-white focus:outline-none focus:border-cyan-500 shadow-sm"
+                className="w-full bg-slate-50 dark:bg-surface border border-slate-300 dark:border-slate-700 rounded-xl px-3 py-2 text-xs text-slate-900 dark:text-white focus:outline-none focus:border-cyan-500 shadow-sm"
               />
             </div>
 
@@ -1455,7 +1451,7 @@ export const ServerListPage: React.FC = () => {
               <select
                 value={formData.env}
                 onChange={(e) => setFormData({ ...formData, env: e.target.value })}
-                className="w-full bg-slate-50 dark:bg-[#111827] border border-slate-300 dark:border-slate-700 rounded-xl px-3 py-2 text-xs text-slate-900 dark:text-white focus:outline-none focus:border-cyan-500 shadow-sm font-mono"
+                className="w-full bg-slate-50 dark:bg-surface border border-slate-300 dark:border-slate-700 rounded-xl px-3 py-2 text-xs text-slate-900 dark:text-white focus:outline-none focus:border-cyan-500 shadow-sm font-mono"
               >
                 <option value="PRODUCTION">PRODUCTION</option>
                 <option value="STAGING">STAGING</option>
@@ -1472,7 +1468,7 @@ export const ServerListPage: React.FC = () => {
                 placeholder="e.g. jakarta-idc / ap-southeast-1"
                 value={formData.region}
                 onChange={(e) => setFormData({ ...formData, region: e.target.value })}
-                className="w-full bg-slate-50 dark:bg-[#111827] border border-slate-300 dark:border-slate-700 rounded-xl px-3 py-2 text-xs text-slate-900 dark:text-white focus:outline-none focus:border-cyan-500 shadow-sm"
+                className="w-full bg-slate-50 dark:bg-surface border border-slate-300 dark:border-slate-700 rounded-xl px-3 py-2 text-xs text-slate-900 dark:text-white focus:outline-none focus:border-cyan-500 shadow-sm"
               />
             </div>
           </div>
@@ -1486,7 +1482,7 @@ export const ServerListPage: React.FC = () => {
               placeholder="e.g. Server menjalankan microservice konsultasi dan profil kesehatan"
               value={formData.description}
               onChange={(e) => setFormData({ ...formData, description: e.target.value })}
-              className="w-full bg-slate-50 dark:bg-[#111827] border border-slate-300 dark:border-slate-700 rounded-xl px-3 py-2 text-xs text-slate-900 dark:text-white focus:outline-none focus:border-cyan-500 shadow-sm"
+              className="w-full bg-slate-50 dark:bg-surface border border-slate-300 dark:border-slate-700 rounded-xl px-3 py-2 text-xs text-slate-900 dark:text-white focus:outline-none focus:border-cyan-500 shadow-sm"
             />
           </div>
 
@@ -1502,7 +1498,7 @@ export const ServerListPage: React.FC = () => {
             <button
               type="submit"
               disabled={registerServerMutation.isPending || !formData.name.trim() || !formData.host.trim()}
-              className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-cyan-500 hover:bg-cyan-400 text-slate-950 text-xs font-bold font-mono transition shadow-sm shadow-cyan-500/20 disabled:opacity-50 disabled:cursor-not-allowed"
+              className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-cyan-500 hover:bg-cyan-400 text-slate-950 text-xs font-bold font-mono transition shadow-sm  disabled:opacity-50 disabled:cursor-not-allowed"
             >
               {registerServerMutation.isPending ? (
                 <>
@@ -1563,7 +1559,7 @@ export const ServerListPage: React.FC = () => {
               required
               value={editFormData.name}
               onChange={(e) => setEditFormData({ ...editFormData, name: e.target.value })}
-              className="w-full bg-slate-50 dark:bg-[#111827] border border-slate-300 dark:border-slate-700 rounded-xl px-3 py-2 text-xs text-slate-900 dark:text-white focus:outline-none focus:border-cyan-500 shadow-sm font-sans"
+              className="w-full bg-slate-50 dark:bg-surface border border-slate-300 dark:border-slate-700 rounded-xl px-3 py-2 text-xs text-slate-900 dark:text-white focus:outline-none focus:border-cyan-500 shadow-sm font-sans"
               placeholder="e.g. AWS-Ubuntu-Server-1"
             />
           </div>
@@ -1578,7 +1574,7 @@ export const ServerListPage: React.FC = () => {
                 required
                 value={editFormData.host}
                 onChange={(e) => setEditFormData({ ...editFormData, host: e.target.value })}
-                className="w-full bg-slate-50 dark:bg-[#111827] border border-slate-300 dark:border-slate-700 rounded-xl px-3 py-2 text-xs text-slate-900 dark:text-white focus:outline-none focus:border-cyan-500 shadow-sm"
+                className="w-full bg-slate-50 dark:bg-surface border border-slate-300 dark:border-slate-700 rounded-xl px-3 py-2 text-xs text-slate-900 dark:text-white focus:outline-none focus:border-cyan-500 shadow-sm"
                 placeholder="192.168.1.50 atau domain"
               />
             </div>
@@ -1591,7 +1587,7 @@ export const ServerListPage: React.FC = () => {
                 type="number"
                 value={editFormData.port}
                 onChange={(e) => setEditFormData({ ...editFormData, port: e.target.value })}
-                className="w-full bg-slate-50 dark:bg-[#111827] border border-slate-300 dark:border-slate-700 rounded-xl px-3 py-2 text-xs text-slate-900 dark:text-white focus:outline-none focus:border-cyan-500 shadow-sm"
+                className="w-full bg-slate-50 dark:bg-surface border border-slate-300 dark:border-slate-700 rounded-xl px-3 py-2 text-xs text-slate-900 dark:text-white focus:outline-none focus:border-cyan-500 shadow-sm"
                 placeholder="22 / 9100"
               />
             </div>
@@ -1605,7 +1601,7 @@ export const ServerListPage: React.FC = () => {
               <select
                 value={editFormData.env}
                 onChange={(e) => setEditFormData({ ...editFormData, env: e.target.value })}
-                className="w-full bg-slate-50 dark:bg-[#111827] border border-slate-300 dark:border-slate-700 rounded-xl px-3 py-2 text-xs text-slate-900 dark:text-white focus:outline-none focus:border-cyan-500 shadow-sm"
+                className="w-full bg-slate-50 dark:bg-surface border border-slate-300 dark:border-slate-700 rounded-xl px-3 py-2 text-xs text-slate-900 dark:text-white focus:outline-none focus:border-cyan-500 shadow-sm"
               >
                 <option value="PRODUCTION">PRODUCTION</option>
                 <option value="STAGING">STAGING</option>
@@ -1621,7 +1617,7 @@ export const ServerListPage: React.FC = () => {
                 type="text"
                 value={editFormData.region}
                 onChange={(e) => setEditFormData({ ...editFormData, region: e.target.value })}
-                className="w-full bg-slate-50 dark:bg-[#111827] border border-slate-300 dark:border-slate-700 rounded-xl px-3 py-2 text-xs text-slate-900 dark:text-white focus:outline-none focus:border-cyan-500 shadow-sm"
+                className="w-full bg-slate-50 dark:bg-surface border border-slate-300 dark:border-slate-700 rounded-xl px-3 py-2 text-xs text-slate-900 dark:text-white focus:outline-none focus:border-cyan-500 shadow-sm"
                 placeholder="jakarta-idc / ap-southeast-1"
               />
             </div>
@@ -1635,7 +1631,7 @@ export const ServerListPage: React.FC = () => {
               type="text"
               value={editFormData.description}
               onChange={(e) => setEditFormData({ ...editFormData, description: e.target.value })}
-              className="w-full bg-slate-50 dark:bg-[#111827] border border-slate-300 dark:border-slate-700 rounded-xl px-3 py-2 text-xs text-slate-900 dark:text-white focus:outline-none focus:border-cyan-500 shadow-sm font-sans"
+              className="w-full bg-slate-50 dark:bg-surface border border-slate-300 dark:border-slate-700 rounded-xl px-3 py-2 text-xs text-slate-900 dark:text-white focus:outline-none focus:border-cyan-500 shadow-sm font-sans"
               placeholder="e.g. Server hosting Docker containers"
             />
           </div>
@@ -1652,7 +1648,7 @@ export const ServerListPage: React.FC = () => {
             <button
               type="submit"
               disabled={updateServerMutation.isPending || !editFormData.name.trim() || !editFormData.host.trim()}
-              className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-cyan-500 hover:bg-cyan-400 text-slate-950 text-xs font-bold font-mono transition shadow-sm shadow-cyan-500/20 disabled:opacity-50 disabled:cursor-not-allowed"
+              className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-cyan-500 hover:bg-cyan-400 text-slate-950 text-xs font-bold font-mono transition shadow-sm  disabled:opacity-50 disabled:cursor-not-allowed"
             >
               {updateServerMutation.isPending ? (
                 <>
@@ -1715,7 +1711,7 @@ export const ServerListPage: React.FC = () => {
               type="button"
               disabled={deleteServerMutation.isPending}
               onClick={handleDeleteSubmit}
-              className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-rose-600 hover:bg-rose-500 text-white text-xs font-bold transition shadow-sm shadow-rose-600/20 disabled:opacity-50 disabled:cursor-not-allowed"
+              className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-rose-600 hover:bg-rose-500 text-white text-xs font-bold transition shadow-sm  disabled:opacity-50 disabled:cursor-not-allowed"
             >
               {deleteServerMutation.isPending ? (
                 <>

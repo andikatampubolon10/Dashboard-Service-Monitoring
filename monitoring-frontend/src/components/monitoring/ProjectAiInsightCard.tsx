@@ -135,7 +135,7 @@ export const ProjectAiInsightCard: React.FC<ProjectAiInsightCardProps> = ({ proj
 
   if (isLoading && !insight) {
     return (
-      <div className="rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-[#0B0F19] p-5 shadow-sm space-y-4 animate-pulse">
+      <div className="rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-canvas p-5 shadow-sm space-y-4 animate-pulse">
         <div className="flex items-center justify-between">
           <div className="h-6 w-52 bg-slate-200 dark:bg-slate-800 rounded-lg" />
           <div className="h-6 w-28 bg-slate-200 dark:bg-slate-800 rounded-lg" />
@@ -155,11 +155,11 @@ export const ProjectAiInsightCard: React.FC<ProjectAiInsightCardProps> = ({ proj
   }
 
   return (
-    <div className="rounded-2xl border border-slate-200 dark:border-slate-800/90 bg-white dark:bg-[#0B0F19] shadow-sm overflow-hidden transition-all duration-300">
+    <div className="rounded-2xl border border-slate-200 dark:border-slate-800/90 bg-white dark:bg-canvas shadow-sm overflow-hidden transition-all duration-300">
       {/* 1. TOP HEADER & MODEL STATUS BAR */}
       <div className="p-4 sm:p-5 border-b border-slate-100 dark:border-slate-800/80 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
         <div className="flex items-center gap-3">
-          <div className="w-10 h-10 rounded-xl bg-gradient-to-tr from-indigo-600 via-purple-600 to-pink-500 text-white flex items-center justify-center shadow-md shadow-indigo-500/20 shrink-0">
+          <div className="icon-tile h-10 w-10 bg-violet-50 text-violet-600 dark:bg-violet-500/15 dark:text-violet-300">
             <Sparkles className="w-5 h-5" />
           </div>
           <div>
@@ -212,7 +212,7 @@ export const ProjectAiInsightCard: React.FC<ProjectAiInsightCardProps> = ({ proj
       </div>
 
       {/* 2. EXECUTIVE HEADLINE & HEALTH SCORE BANNER */}
-      <div className="p-4 sm:p-5 bg-gradient-to-r from-slate-50/50 via-white to-slate-50/30 dark:from-[#0f172a]/40 dark:via-[#0B0F19] dark:to-[#0f172a]/20 border-b border-slate-100 dark:border-slate-800/80 flex flex-col md:flex-row md:items-center justify-between gap-4">
+      <div className="p-4 sm:p-5 border-b border-slate-100 dark:border-slate-800/80 flex flex-col md:flex-row md:items-center justify-between gap-4">
         <div className="space-y-1.5 max-w-3xl">
           <div className="flex items-center gap-2.5">
             {getVerdictBadge(insight.verdict)}

@@ -241,7 +241,7 @@ export const LivePatientPipeline: React.FC<LivePatientPipelineProps> = ({
       {/* ─── MODAL DETAIL DARI FLOW YANG DIPILIH ────────────────────────── */}
       {isFlowDetailOpen && (
         <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 backdrop-blur-xs animate-in fade-in duration-200">
-          <div className="w-full max-w-2xl bg-white dark:bg-[#0B0F19] rounded-2xl border border-slate-200 dark:border-slate-800 shadow-2xl p-5 space-y-4 max-h-[85vh] flex flex-col">
+          <div className="w-full max-w-2xl bg-white dark:bg-canvas rounded-2xl border border-slate-200 dark:border-slate-800 shadow-2xl p-5 space-y-4 max-h-[85vh] flex flex-col">
             {/* Modal Header */}
             <div className="flex items-center justify-between border-b border-slate-100 dark:border-slate-800 pb-3">
               <div className="flex items-center gap-2.5">
@@ -334,14 +334,14 @@ export const LivePatientPipeline: React.FC<LivePatientPipelineProps> = ({
       <div
         className={`rounded-2xl border p-4 transition-all duration-300 shadow-sm ${
           isRunning
-            ? "border-orange-500/50 bg-gradient-to-r from-orange-500/10 via-amber-500/5 to-transparent shadow-orange-500/10"
+            ? "border-orange-300 dark:border-orange-500/40 bg-orange-50 dark:bg-orange-500/10 "
             : isCompleted
             ? isCritical
               ? "border-rose-500/40 bg-rose-500/10"
               : isDegraded
               ? "border-amber-500/40 bg-amber-500/10"
               : "border-emerald-500/40 bg-emerald-500/10"
-            : "border-slate-200 dark:border-slate-800 bg-white dark:bg-[#0B0F19]"
+            : "border-slate-200 dark:border-slate-800 bg-white dark:bg-canvas"
         }`}
       >
         <div className="flex items-center justify-between gap-2">
@@ -349,13 +349,13 @@ export const LivePatientPipeline: React.FC<LivePatientPipelineProps> = ({
             <div
               className={`flex h-10 w-10 items-center justify-center rounded-xl transition-all ${
                 isRunning
-                  ? "bg-orange-500 text-white shadow-md shadow-orange-500/30 animate-pulse"
+                  ? "bg-orange-500 text-white shadow-md  animate-pulse"
                   : isCompleted
                   ? isCritical
-                    ? "bg-rose-500 text-white shadow-md shadow-rose-500/30"
+                    ? "bg-rose-500 text-white shadow-md "
                     : isDegraded
-                    ? "bg-amber-500 text-white shadow-md shadow-amber-500/30"
-                    : "bg-emerald-500 text-white shadow-md shadow-emerald-500/30"
+                    ? "bg-amber-500 text-white shadow-md "
+                    : "bg-emerald-500 text-white shadow-md "
                   : "bg-emerald-500/15 text-emerald-600 dark:text-emerald-400 border border-emerald-500/20"
               }`}
             >
@@ -457,7 +457,7 @@ export const LivePatientPipeline: React.FC<LivePatientPipelineProps> = ({
           <div
             className={`h-full transition-all duration-500 rounded-full ${
               isRunning
-                ? "bg-gradient-to-r from-orange-500 via-amber-400 to-orange-500 animate-pulse w-full"
+                ? "bg-orange-500 w-full"
                 : isCompleted
                 ? isCritical
                   ? "bg-rose-500 w-full"
@@ -473,7 +473,7 @@ export const LivePatientPipeline: React.FC<LivePatientPipelineProps> = ({
       {/* ─── 2. REAL-TIME TELEMETRY METRIC CARDS ─────────────────────────── */}
       <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
         {/* Card 1: Pasien */}
-        <div className="bg-white dark:bg-[#0B0F19] p-3.5 rounded-2xl border border-slate-200 dark:border-slate-800 flex flex-col justify-between shadow-2xs">
+        <div className="bg-white dark:bg-canvas p-3.5 rounded-2xl border border-slate-200 dark:border-slate-800 flex flex-col justify-between shadow-2xs">
           <span className="text-[10px] font-bold text-slate-400 uppercase tracking-wider flex items-center gap-1.5">
             <Users className="w-3.5 h-3.5 text-orange-500" /> Pasien Aktif
           </span>
@@ -507,7 +507,7 @@ export const LivePatientPipeline: React.FC<LivePatientPipelineProps> = ({
         </div>
 
         {/* Card 2: Throughput */}
-        <div className="bg-white dark:bg-[#0B0F19] p-3.5 rounded-2xl border border-slate-200 dark:border-slate-800 flex flex-col justify-between shadow-2xs">
+        <div className="bg-white dark:bg-canvas p-3.5 rounded-2xl border border-slate-200 dark:border-slate-800 flex flex-col justify-between shadow-2xs">
           <span className="text-[10px] font-bold text-slate-400 uppercase tracking-wider flex items-center gap-1.5">
             <Clock className="w-3.5 h-3.5 text-blue-500" /> Kecepatan
           </span>
@@ -521,7 +521,7 @@ export const LivePatientPipeline: React.FC<LivePatientPipelineProps> = ({
         </div>
 
         {/* Card 3: Latensi P95 */}
-        <div className="bg-white dark:bg-[#0B0F19] p-3.5 rounded-2xl border border-slate-200 dark:border-slate-800 flex flex-col justify-between shadow-2xs">
+        <div className="bg-white dark:bg-canvas p-3.5 rounded-2xl border border-slate-200 dark:border-slate-800 flex flex-col justify-between shadow-2xs">
           <span className="text-[10px] font-bold text-slate-400 uppercase tracking-wider flex items-center gap-1.5">
             <Zap className="w-3.5 h-3.5 text-emerald-500" /> Respon P95
           </span>
@@ -545,7 +545,7 @@ export const LivePatientPipeline: React.FC<LivePatientPipelineProps> = ({
         </div>
 
         {/* Card 4: Sukses */}
-        <div className="bg-white dark:bg-[#0B0F19] p-3.5 rounded-2xl border border-slate-200 dark:border-slate-800 flex flex-col justify-between shadow-2xs">
+        <div className="bg-white dark:bg-canvas p-3.5 rounded-2xl border border-slate-200 dark:border-slate-800 flex flex-col justify-between shadow-2xs">
           <span className="text-[10px] font-bold text-slate-400 uppercase tracking-wider flex items-center gap-1.5">
             <CheckCircle2 className="w-3.5 h-3.5 text-emerald-500" /> Keberhasilan
           </span>

@@ -2,23 +2,18 @@ import React from 'react';
 import { Outlet } from 'react-router-dom';
 import { Sidebar } from '../components/navigation/Sidebar';
 import { Topbar } from '../components/navigation/Topbar';
-import { Breadcrumbs } from '../components/navigation/Breadcrumbs';
 
 export const DashboardLayout: React.FC = () => {
   return (
-    <div className="flex h-screen overflow-hidden bg-slate-50 dark:bg-[#0B0F19] text-slate-900 dark:text-slate-100 font-sans transition-colors duration-150">
-      {/* Sidebar */}
+    <div className="flex h-screen overflow-hidden bg-canvas text-ink">
       <Sidebar />
-
-      {/* Main Shell Area */}
-      <div className="flex-1 flex flex-col overflow-hidden">
-        {/* Topbar */}
+      <div className="flex flex-1 flex-col overflow-hidden">
         <Topbar />
-
-        {/* Scrollable Page Outlet */}
-        <main className="flex-1 overflow-y-auto p-6">
-          <Breadcrumbs />
-          <Outlet />
+        <main className="flex-1 overflow-y-auto px-8 pb-12">
+          {/* Detail pages render their own breadcrumb / back link with readable names. */}
+          <div className="mx-auto w-full max-w-[1440px]">
+            <Outlet />
+          </div>
         </main>
       </div>
     </div>

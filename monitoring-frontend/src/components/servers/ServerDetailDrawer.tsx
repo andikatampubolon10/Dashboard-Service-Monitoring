@@ -124,7 +124,7 @@ export const ServerDetailDrawer: React.FC<ServerDetailDrawerProps> = ({
               </h3>
               <div className="grid grid-cols-3 gap-3">
                 {/* CPU Card */}
-                <div className="bg-[#131b2e] border border-slate-800/90 rounded-xl p-4 flex flex-col justify-between">
+                <div className="bg-surface border border-slate-800/90 rounded-xl p-4 flex flex-col justify-between">
                   <div>
                     <span className="text-[11px] font-bold text-slate-400 uppercase tracking-wider block">
                       CPU
@@ -147,7 +147,7 @@ export const ServerDetailDrawer: React.FC<ServerDetailDrawerProps> = ({
                 </div>
 
                 {/* MEMORY Card */}
-                <div className="bg-[#131b2e] border border-slate-800/90 rounded-xl p-4 flex flex-col justify-between">
+                <div className="bg-surface border border-slate-800/90 rounded-xl p-4 flex flex-col justify-between">
                   <div>
                     <span className="text-[11px] font-bold text-slate-400 uppercase tracking-wider block">
                       MEMORY
@@ -170,7 +170,7 @@ export const ServerDetailDrawer: React.FC<ServerDetailDrawerProps> = ({
                 </div>
 
                 {/* DISK Card */}
-                <div className="bg-[#131b2e] border border-slate-800/90 rounded-xl p-4 flex flex-col justify-between">
+                <div className="bg-surface border border-slate-800/90 rounded-xl p-4 flex flex-col justify-between">
                   <div>
                     <span className="text-[11px] font-bold text-slate-400 uppercase tracking-wider block">
                       DISK

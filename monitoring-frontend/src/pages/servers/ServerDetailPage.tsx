@@ -413,19 +413,19 @@ export const ServerDetailPage: React.FC = () => {
     <div className="space-y-6">
       {/* ─── BREADCRUMBS & HEADER ────────────────────────────────────────── */}
       <div className="space-y-2">
-        <div className="flex items-center gap-1.5 text-xs font-mono text-slate-500 dark:text-slate-400">
-          <Link to="/overview" className="hover:text-cyan-500 hover:underline transition">
-            Overview
+        <nav aria-label="Breadcrumb" className="flex flex-wrap items-center gap-1.5 text-sm text-muted">
+          <Link to="/" className="transition-colors hover:text-ink">
+            Beranda
           </Link>
-          <span>&gt;</span>
-          <Link to="/servers" className="hover:text-cyan-500 hover:underline transition">
-            Servers
+          <span aria-hidden>/</span>
+          <Link to="/servers" className="transition-colors hover:text-ink">
+            Server
           </Link>
-          <span>&gt;</span>
-          <span className="text-slate-800 dark:text-slate-200 font-semibold font-mono">
-            {server.id}
+          <span aria-hidden>/</span>
+          <span className="font-medium text-ink" aria-current="page">
+            {server.displayName || server.name}
           </span>
-        </div>
+        </nav>
 
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pt-1">
           <div>
@@ -456,11 +456,6 @@ export const ServerDetailPage: React.FC = () => {
                 <span className="capitalize">{server.status}</span>
               </span>
 
-              {/* Host Engine Status Indicator */}
-              <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-lg text-xs font-mono font-bold bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border border-emerald-500/20">
-                <Wifi className="w-3 h-3 text-emerald-500" />
-                <span>HOST RUNNING</span>
-              </span>
 
               {/* Compliance Pill */}
               {compliance && (
@@ -494,7 +489,7 @@ export const ServerDetailPage: React.FC = () => {
             <button
               type="button"
               onClick={handleOpenEditModal}
-              className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-white dark:bg-[#111827] border border-slate-200 dark:border-slate-800 text-xs font-semibold text-slate-700 dark:text-slate-200 hover:border-cyan-500 hover:text-cyan-500 transition shadow-sm"
+              className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-white dark:bg-surface border border-slate-200 dark:border-slate-800 text-xs font-semibold text-slate-700 dark:text-slate-200 hover:border-cyan-500 hover:text-cyan-500 transition shadow-sm"
             >
               <Pencil className="w-3.5 h-3.5" />
               <span>Edit Server</span>
@@ -506,7 +501,7 @@ export const ServerDetailPage: React.FC = () => {
                 setDeleteError(null);
                 setShowDeleteModal(true);
               }}
-              className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-white dark:bg-[#111827] border border-slate-200 dark:border-slate-800 text-xs font-semibold text-rose-600 dark:text-rose-400 hover:bg-rose-50 dark:hover:bg-rose-500/10 hover:border-rose-500/30 transition shadow-sm"
+              className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-white dark:bg-surface border border-slate-200 dark:border-slate-800 text-xs font-semibold text-rose-600 dark:text-rose-400 hover:bg-rose-50 dark:hover:bg-rose-500/10 hover:border-rose-500/30 transition shadow-sm"
             >
               <Trash2 className="w-3.5 h-3.5" />
               <span>Hapus Server</span>
@@ -514,7 +509,7 @@ export const ServerDetailPage: React.FC = () => {
 
             <Link
               to="/servers"
-              className="inline-flex items-center gap-2 px-3.5 py-2 rounded-xl bg-white dark:bg-[#111827] border border-slate-200 dark:border-slate-800 text-xs font-semibold text-slate-700 dark:text-slate-200 hover:bg-slate-50 dark:hover:bg-slate-800 hover:text-slate-900 dark:text-white transition shadow-sm"
+              className="inline-flex items-center gap-2 px-3.5 py-2 rounded-xl bg-white dark:bg-surface border border-slate-200 dark:border-slate-800 text-xs font-semibold text-slate-700 dark:text-slate-200 hover:bg-slate-50 dark:hover:bg-slate-800 hover:text-slate-900 dark:text-white transition shadow-sm"
             >
               <ArrowLeft className="w-3.5 h-3.5" />
               <span>All Servers</span>
@@ -539,7 +534,7 @@ export const ServerDetailPage: React.FC = () => {
         ) : (
           <>
             {/* 1. CPU Card */}
-            <div className="bg-white dark:bg-[#0e1424]/90 border border-slate-200 dark:border-slate-800/90 rounded-2xl p-5 shadow-sm dark:shadow-xl flex flex-col justify-between">
+            <div className="bg-white dark:bg-surface/90 border border-slate-200 dark:border-slate-800/90 rounded-2xl p-5 shadow-sm dark:shadow-xl flex flex-col justify-between">
               <div className="flex items-center justify-between">
                 <span className="text-[11px] font-bold text-slate-500 dark:text-slate-400 uppercase tracking-wider font-mono">
                   CPU USAGE
@@ -565,7 +560,7 @@ export const ServerDetailPage: React.FC = () => {
             </div>
 
             {/* 2. MEMORY Card */}
-            <div className="bg-white dark:bg-[#0e1424]/90 border border-slate-200 dark:border-slate-800/90 rounded-2xl p-5 shadow-sm dark:shadow-xl flex flex-col justify-between">
+            <div className="bg-white dark:bg-surface/90 border border-slate-200 dark:border-slate-800/90 rounded-2xl p-5 shadow-sm dark:shadow-xl flex flex-col justify-between">
               <div className="flex items-center justify-between">
                 <span className="text-[11px] font-bold text-slate-500 dark:text-slate-400 uppercase tracking-wider font-mono">
                   MEMORY (RAM)
@@ -592,7 +587,7 @@ export const ServerDetailPage: React.FC = () => {
             </div>
 
             {/* 3. DISK Card */}
-            <div className={`bg-white dark:bg-[#0e1424]/90 border ${diskPct >= 90 ? 'border-rose-500/50 shadow-rose-500/10' : 'border-slate-200 dark:border-slate-800/90'} rounded-2xl p-5 shadow-sm dark:shadow-xl flex flex-col justify-between relative`}>
+            <div className={`bg-white dark:bg-surface/90 border ${diskPct >= 90 ? 'border-rose-500/50 ' : 'border-slate-200 dark:border-slate-800/90'} rounded-2xl p-5 shadow-sm dark:shadow-xl flex flex-col justify-between relative`}>
               {diskPct >= 90 && (
                 <span className="absolute top-3 right-3 px-2 py-0.5 rounded text-[9px] font-bold uppercase bg-rose-500/15 text-rose-500 border border-rose-500/30 animate-pulse">
                   CRITICAL
@@ -624,7 +619,7 @@ export const ServerDetailPage: React.FC = () => {
             </div>
 
             {/* 4. LOAD AVERAGE Card */}
-            <div className="bg-white dark:bg-[#0e1424]/90 border border-slate-200 dark:border-slate-800/90 rounded-2xl p-5 shadow-sm dark:shadow-xl flex flex-col justify-between">
+            <div className="bg-white dark:bg-surface/90 border border-slate-200 dark:border-slate-800/90 rounded-2xl p-5 shadow-sm dark:shadow-xl flex flex-col justify-between">
               <div className="flex items-center justify-between">
                 <span className="text-[11px] font-bold text-slate-500 dark:text-slate-400 uppercase tracking-wider font-mono">
                   LOAD AVERAGE
@@ -636,21 +631,21 @@ export const ServerDetailPage: React.FC = () => {
                   {load1.toFixed(2)}
                 </div>
                 <div className="text-xs text-slate-400 font-mono mt-0.5 flex items-center gap-2">
-                  <span>5m: <strong className="text-slate-200">{load5.toFixed(2)}</strong></span>
-                  <span>15m: <strong className="text-slate-200">{load15.toFixed(2)}</strong></span>
+                  <span>5m: <strong className="text-slate-800 dark:text-slate-200">{load5.toFixed(2)}</strong></span>
+                  <span>15m: <strong className="text-slate-800 dark:text-slate-200">{load15.toFixed(2)}</strong></span>
                 </div>
                 <div className="text-[11px] font-mono mt-3 text-slate-400">
                   {load1 > cpuCores ? (
-                    <span className="text-amber-400 font-semibold">⚠️ Load &gt; CPU Cores</span>
+                    <span className="text-amber-700 dark:text-amber-300 font-semibold">Beban melebihi jumlah core</span>
                   ) : (
-                    <span className="text-emerald-400 font-semibold">Normal Overhead</span>
+                    <span className="text-muted">Beban di bawah jumlah core</span>
                   )}
                 </div>
               </div>
             </div>
 
             {/* 5. NETWORK I/O Card */}
-            <div className="bg-white dark:bg-[#0e1424]/90 border border-slate-200 dark:border-slate-800/90 rounded-2xl p-5 shadow-sm dark:shadow-xl flex flex-col justify-between">
+            <div className="bg-white dark:bg-surface/90 border border-slate-200 dark:border-slate-800/90 rounded-2xl p-5 shadow-sm dark:shadow-xl flex flex-col justify-between">
               <div className="flex items-center justify-between">
                 <span className="text-[11px] font-bold text-slate-500 dark:text-slate-400 uppercase tracking-wider font-mono">
                   NETWORK I/O
@@ -662,18 +657,14 @@ export const ServerDetailPage: React.FC = () => {
                   {(netRxKb + netTxKb).toFixed(1)}<span className="text-base font-normal text-slate-400"> KB/s</span>
                 </div>
                 <div className="text-xs text-slate-400 font-mono mt-0.5 flex items-center justify-between">
-                  <span>RX: <strong className="text-emerald-400">{netRxKb.toFixed(1)} KB/s</strong></span>
-                  <span>TX: <strong className="text-cyan-400">{netTxKb.toFixed(1)} KB/s</strong></span>
-                </div>
-                <div className="text-[11px] font-mono mt-3 text-emerald-400 font-semibold flex items-center gap-1">
-                  <Activity className="w-3 h-3" />
-                  <span>Interface Active</span>
+                  <span>RX: <strong className="text-emerald-600 dark:text-emerald-400">{netRxKb.toFixed(1)} KB/s</strong></span>
+                  <span>TX: <strong className="text-cyan-600 dark:text-cyan-400">{netTxKb.toFixed(1)} KB/s</strong></span>
                 </div>
               </div>
             </div>
 
             {/* 6. DISK I/O Card */}
-            <div className="bg-white dark:bg-[#0e1424]/90 border border-slate-200 dark:border-slate-800/90 rounded-2xl p-5 shadow-sm dark:shadow-xl flex flex-col justify-between">
+            <div className="bg-white dark:bg-surface/90 border border-slate-200 dark:border-slate-800/90 rounded-2xl p-5 shadow-sm dark:shadow-xl flex flex-col justify-between">
               <div className="flex items-center justify-between">
                 <span className="text-[11px] font-bold text-slate-500 dark:text-slate-400 uppercase tracking-wider font-mono">
                   DISK I/O RATE
@@ -685,17 +676,14 @@ export const ServerDetailPage: React.FC = () => {
                   {(diskReadMb + diskWriteMb).toFixed(2)}<span className="text-base font-normal text-slate-400"> MB/s</span>
                 </div>
                 <div className="text-xs text-slate-400 font-mono mt-0.5 flex items-center justify-between">
-                  <span>Write: <strong className="text-cyan-400">{diskWriteMb.toFixed(2)} MB/s</strong></span>
-                  <span>Read: <strong className="text-emerald-400">{diskReadMb.toFixed(2)} MB/s</strong></span>
-                </div>
-                <div className="text-[11px] font-mono mt-3 text-slate-400">
-                  Storage Throughput Active
+                  <span>Write: <strong className="text-cyan-600 dark:text-cyan-400">{diskWriteMb.toFixed(2)} MB/s</strong></span>
+                  <span>Read: <strong className="text-emerald-600 dark:text-emerald-400">{diskReadMb.toFixed(2)} MB/s</strong></span>
                 </div>
               </div>
             </div>
 
             {/* 7. UPTIME Card */}
-            <div className="bg-white dark:bg-[#0e1424]/90 border border-slate-200 dark:border-slate-800/90 rounded-2xl p-5 shadow-sm dark:shadow-xl flex flex-col justify-between">
+            <div className="bg-white dark:bg-surface/90 border border-slate-200 dark:border-slate-800/90 rounded-2xl p-5 shadow-sm dark:shadow-xl flex flex-col justify-between">
               <div className="flex items-center justify-between">
                 <span className="text-[11px] font-bold text-slate-500 dark:text-slate-400 uppercase tracking-wider font-mono">
                   HOST UPTIME
@@ -706,18 +694,11 @@ export const ServerDetailPage: React.FC = () => {
                 <div className="text-2xl sm:text-3xl font-bold text-slate-900 dark:text-white font-mono">
                   {uptimeFormatted}
                 </div>
-                <div className="text-xs text-slate-400 font-mono mt-0.5">
-                  Docker Engine &amp; SSH Active
-                </div>
-                <div className="text-[11px] text-emerald-500 dark:text-emerald-400 font-semibold font-mono mt-3 flex items-center gap-1">
-                  <CheckCircle2 className="w-3 h-3" />
-                  <span>Daemon Healthy</span>
-                </div>
               </div>
             </div>
 
             {/* 8. DATABASES Card */}
-            <div className="bg-white dark:bg-[#0e1424]/90 border border-slate-200 dark:border-slate-800/90 rounded-2xl p-5 shadow-sm dark:shadow-xl flex flex-col justify-between">
+            <div className="bg-white dark:bg-surface/90 border border-slate-200 dark:border-slate-800/90 rounded-2xl p-5 shadow-sm dark:shadow-xl flex flex-col justify-between">
               <div className="flex items-center justify-between">
                 <span className="text-[11px] font-bold text-slate-500 dark:text-slate-400 uppercase tracking-wider font-mono">
                   DATABASES ONLINE
@@ -733,11 +714,11 @@ export const ServerDetailPage: React.FC = () => {
                 </div>
                 <div className="text-[11px] text-slate-400 font-mono mt-3">
                   {upDatabasesCount === totalDatabasesCount && totalDatabasesCount > 0 ? (
-                    <span className="text-emerald-400 font-semibold">Semua DB Running</span>
+                    <span className="text-emerald-600 dark:text-emerald-400 font-semibold">Semua DB Running</span>
                   ) : totalDatabasesCount === 0 ? (
                     <span className="text-slate-400 font-semibold">No Local Databases</span>
                   ) : (
-                    <span className="text-rose-400 font-semibold">{totalDatabasesCount - upDatabasesCount} DB Offline</span>
+                    <span className="text-rose-600 dark:text-rose-400 font-semibold">{totalDatabasesCount - upDatabasesCount} DB Offline</span>
                   )}
                 </div>
               </div>
@@ -747,7 +728,7 @@ export const ServerDetailPage: React.FC = () => {
       </div>
 
       {/* ─── DATABASE INSTANCES & RUNNING STATUS SECTION ─────────────────────── */}
-      <div className="bg-white dark:bg-[#0e1424]/90 border border-slate-200 dark:border-slate-800/90 rounded-2xl p-6 shadow-sm dark:shadow-xl space-y-4">
+      <div className="bg-white dark:bg-surface/90 border border-slate-200 dark:border-slate-800/90 rounded-2xl p-6 shadow-sm dark:shadow-xl space-y-4">
         <div className="flex items-center justify-between pb-3 border-b border-slate-100 dark:border-slate-800/80">
           <div className="flex items-center gap-2.5">
             <Database className="w-5 h-5 text-cyan-500" />
@@ -832,7 +813,7 @@ export const ServerDetailPage: React.FC = () => {
                     Latency: {db.latencyMs != null ? (
                       <span className="text-emerald-500 font-bold">{db.latencyMs} ms</span>
                     ) : (
-                      <span className="text-rose-400 font-bold">Offline</span>
+                      <span className="text-rose-600 dark:text-rose-400 font-bold">Offline</span>
                     )}
                   </span>
                 </div>
@@ -844,7 +825,7 @@ export const ServerDetailPage: React.FC = () => {
       </div>
 
       {/* ─── SERVER UPTIME & DOWNTIME STATUS TIMELINE (MENYALA / MATI) ───────── */}
-      <div className="bg-white dark:bg-[#0e1424]/90 border border-slate-200 dark:border-slate-800/90 rounded-2xl p-6 shadow-sm dark:shadow-xl space-y-5">
+      <div className="bg-white dark:bg-surface/90 border border-slate-200 dark:border-slate-800/90 rounded-2xl p-6 shadow-sm dark:shadow-xl space-y-5">
         {/* Header with Title and Range Selectors */}
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-3 border-b border-slate-100 dark:border-slate-800/80">
           <div className="flex items-center gap-3">
@@ -920,7 +901,7 @@ export const ServerDetailPage: React.FC = () => {
           </div>
 
           {/* Card 2: Uptime SLA */}
-          <div className="p-3.5 rounded-xl bg-slate-50 dark:bg-[#0a0f1d] border border-slate-200/80 dark:border-slate-800/60 font-mono">
+          <div className="p-3.5 rounded-xl bg-slate-50 dark:bg-canvas border border-slate-200/80 dark:border-slate-800/60 font-mono">
             <span className="text-[11px] text-slate-500 dark:text-slate-400 uppercase tracking-wider block font-sans font-medium">
               Uptime SLA ({uptimeRangeConfig.label})
             </span>
@@ -936,7 +917,7 @@ export const ServerDetailPage: React.FC = () => {
           </div>
 
           {/* Card 3: Insiden Mati (Downtime) */}
-          <div className="p-3.5 rounded-xl bg-slate-50 dark:bg-[#0a0f1d] border border-slate-200/80 dark:border-slate-800/60 font-mono">
+          <div className="p-3.5 rounded-xl bg-slate-50 dark:bg-canvas border border-slate-200/80 dark:border-slate-800/60 font-mono">
             <span className="text-[11px] text-slate-500 dark:text-slate-400 uppercase tracking-wider block font-sans font-medium">
               Insiden Mati (Downtime)
             </span>
@@ -951,7 +932,7 @@ export const ServerDetailPage: React.FC = () => {
           </div>
 
           {/* Card 4: Total Durasi Menyala */}
-          <div className="p-3.5 rounded-xl bg-slate-50 dark:bg-[#0a0f1d] border border-slate-200/80 dark:border-slate-800/60 font-mono">
+          <div className="p-3.5 rounded-xl bg-slate-50 dark:bg-canvas border border-slate-200/80 dark:border-slate-800/60 font-mono">
             <span className="text-[11px] text-slate-500 dark:text-slate-400 uppercase tracking-wider block font-sans font-medium">
               Total Durasi Berjalan
             </span>
@@ -975,7 +956,7 @@ export const ServerDetailPage: React.FC = () => {
                 top: uptimePoints[hoveredPointIndex].value === 1 ? '30px' : '115px',
               }}
             >
-              <div className="flex items-center gap-1.5 font-bold text-slate-200">
+              <div className="flex items-center gap-1.5 font-bold text-slate-800 dark:text-slate-200">
                 <span className={`w-2 h-2 rounded-full ${
                   uptimePoints[hoveredPointIndex].value === 1 ? 'bg-emerald-400' : 'bg-rose-500'
                 }`} />
@@ -984,11 +965,11 @@ export const ServerDetailPage: React.FC = () => {
                 </span>
               </div>
               <div className="text-[11px] text-slate-400 mt-1">
-                Waktu: <span className="text-slate-200">{uptimePoints[hoveredPointIndex].time || uptimePoints[hoveredPointIndex].displayTime}</span>
+                Waktu: <span className="text-slate-800 dark:text-slate-200">{uptimePoints[hoveredPointIndex].time || uptimePoints[hoveredPointIndex].displayTime}</span>
               </div>
               {uptimePoints[hoveredPointIndex].latencyMs != null && (
                 <div className="text-[11px] text-slate-400">
-                  Respon: <span className="text-emerald-400 font-bold">{uptimePoints[hoveredPointIndex].latencyMs} ms</span>
+                  Respon: <span className="text-emerald-600 dark:text-emerald-400 font-bold">{uptimePoints[hoveredPointIndex].latencyMs} ms</span>
                 </div>
               )}
               {uptimePoints[hoveredPointIndex].details && (
@@ -1234,7 +1215,7 @@ export const ServerDetailPage: React.FC = () => {
       </div>
 
       {/* ─── RESOURCE PERFORMANCE TIMELINE CHARTS (LIKE SERVICE DETAIL) ──────── */}
-      <div className="bg-white dark:bg-[#0e1424]/90 border border-slate-200 dark:border-slate-800/90 rounded-2xl p-6 shadow-sm dark:shadow-xl space-y-4">
+      <div className="bg-white dark:bg-surface/90 border border-slate-200 dark:border-slate-800/90 rounded-2xl p-6 shadow-sm dark:shadow-xl space-y-4">
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-3 border-b border-slate-100 dark:border-slate-800/80">
           <div className="flex items-center gap-2">
             <Activity className="w-5 h-5 text-cyan-500" />
@@ -1294,7 +1275,7 @@ export const ServerDetailPage: React.FC = () => {
         </div>
 
         {/* Chart Stats Summary */}
-        <div className="grid grid-cols-3 gap-3 p-3 rounded-xl bg-slate-50 dark:bg-[#0a0f1d] border border-slate-200/80 dark:border-slate-800/60 font-mono text-center">
+        <div className="grid grid-cols-3 gap-3 p-3 rounded-xl bg-slate-50 dark:bg-canvas border border-slate-200/80 dark:border-slate-800/60 font-mono text-center">
           <div>
             <span className="text-[11px] text-slate-400 uppercase">Current</span>
             <div className="text-lg font-bold text-slate-900 dark:text-white mt-0.5">
@@ -1326,7 +1307,7 @@ export const ServerDetailPage: React.FC = () => {
                 top: '15px',
               }}
             >
-              <div className="flex items-center gap-1.5 font-bold text-cyan-400">
+              <div className="flex items-center gap-1.5 font-bold text-cyan-600 dark:text-cyan-400">
                 <span className="w-2 h-2 rounded-full bg-cyan-400" />
                 <span>
                   {chartMetric === 'cpu' ? 'CPU: ' : chartMetric === 'memory' ? 'Memory: ' : chartMetric === 'load' ? 'Load 1m: ' : chartMetric === 'network' ? 'Net RX: ' : 'Disk W: '}
@@ -1335,12 +1316,12 @@ export const ServerDetailPage: React.FC = () => {
                 </span>
               </div>
               <div className="text-[11px] text-slate-400 mt-0.5">
-                Waktu: <span className="text-slate-200">{chartHistory[hoveredResourceIndex].timestamp}</span>
+                Waktu: <span className="text-slate-800 dark:text-slate-200">{chartHistory[hoveredResourceIndex].timestamp}</span>
               </div>
               {chartHistory[hoveredResourceIndex].secondaryValue != null && (
                 <div className="text-[10px] text-slate-400 mt-0.5">
                   {chartMetric === 'load' ? 'Load 5m: ' : chartMetric === 'network' ? 'Net TX: ' : 'Disk R: '}
-                  <span className="text-cyan-300 font-semibold">{chartHistory[hoveredResourceIndex].secondaryValue}</span>
+                  <span className="text-cyan-700 dark:text-cyan-300 font-semibold">{chartHistory[hoveredResourceIndex].secondaryValue}</span>
                 </div>
               )}
             </div>
@@ -1524,7 +1505,7 @@ export const ServerDetailPage: React.FC = () => {
           {isLoadingServices ? (
             <CardSkeleton />
           ) : fullHostedServices.length === 0 ? (
-            <div className="bg-white dark:bg-[#0e1424]/90 border border-slate-200 dark:border-slate-800/90 rounded-xl p-8 text-center text-slate-400 font-mono text-xs">
+            <div className="bg-white dark:bg-surface/90 border border-slate-200 dark:border-slate-800/90 rounded-xl p-8 text-center text-slate-400 font-mono text-xs">
               Belum ada microservice yang dijadwalkan pada host server ini.
             </div>
           ) : (
@@ -1539,7 +1520,7 @@ export const ServerDetailPage: React.FC = () => {
                 <div
                   key={svc.id}
                   onClick={() => navigate(`/services/${svc.id}`)}
-                  className="bg-white dark:bg-[#0e1424]/90 border border-slate-200 dark:border-slate-800/90 hover:border-cyan-500/50 dark:hover:border-cyan-500/50 rounded-xl p-4 shadow-sm dark:shadow-lg transition cursor-pointer flex flex-col sm:flex-row sm:items-center justify-between gap-4 group"
+                  className="bg-white dark:bg-surface/90 border border-slate-200 dark:border-slate-800/90 hover:border-cyan-500/50 dark:hover:border-cyan-500/50 rounded-xl p-4 shadow-sm dark:shadow-lg transition cursor-pointer flex flex-col sm:flex-row sm:items-center justify-between gap-4 group"
                   title={`Buka detail monitoring service ${svc.name}`}
                 >
                   {/* Left: Indicator, Name & Description */}
@@ -1604,7 +1585,7 @@ export const ServerDetailPage: React.FC = () => {
 
       {/* ─── ATURAN PENEMPATAN & EVALUASI KEPATUHAN HOST ──────────────────────── */}
       {compliance && (
-        <div className="bg-white dark:bg-[#0e1424]/90 border border-slate-200 dark:border-slate-800/90 rounded-2xl p-6 shadow-sm dark:shadow-xl space-y-4">
+        <div className="bg-white dark:bg-surface/90 border border-slate-200 dark:border-slate-800/90 rounded-2xl p-6 shadow-sm dark:shadow-xl space-y-4">
           <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-2 border-b border-slate-100 dark:border-slate-800/80">
             <div className="flex items-center gap-2">
               <ShieldCheck className="w-4 h-4 text-cyan-500" />
@@ -1633,7 +1614,7 @@ export const ServerDetailPage: React.FC = () => {
                   key={rule.ruleId}
                   className={`p-3 rounded-xl border text-xs font-mono space-y-1 ${
                     isPassed
-                      ? 'bg-slate-50 dark:bg-[#0a0f1d] border-slate-200 dark:border-slate-800/80'
+                      ? 'bg-slate-50 dark:bg-canvas border-slate-200 dark:border-slate-800/80'
                       : isWarning
                       ? 'bg-amber-50/50 dark:bg-amber-950/20 border-amber-500/30 text-amber-700 dark:text-amber-300'
                       : 'bg-rose-50/50 dark:bg-rose-950/20 border-rose-500/30 text-rose-700 dark:text-rose-300'
@@ -1707,7 +1688,7 @@ export const ServerDetailPage: React.FC = () => {
               required
               value={editFormData.name}
               onChange={(e) => setEditFormData({ ...editFormData, name: e.target.value })}
-              className="w-full bg-slate-50 dark:bg-[#111827] border border-slate-300 dark:border-slate-700 rounded-xl px-3 py-2 text-xs text-slate-900 dark:text-white focus:outline-none focus:border-cyan-500 shadow-sm font-sans"
+              className="w-full bg-slate-50 dark:bg-surface border border-slate-300 dark:border-slate-700 rounded-xl px-3 py-2 text-xs text-slate-900 dark:text-white focus:outline-none focus:border-cyan-500 shadow-sm font-sans"
               placeholder="e.g. AWS-Ubuntu-Server-1"
             />
           </div>
@@ -1722,7 +1703,7 @@ export const ServerDetailPage: React.FC = () => {
                 required
                 value={editFormData.host}
                 onChange={(e) => setEditFormData({ ...editFormData, host: e.target.value })}
-                className="w-full bg-slate-50 dark:bg-[#111827] border border-slate-300 dark:border-slate-700 rounded-xl px-3 py-2 text-xs text-slate-900 dark:text-white focus:outline-none focus:border-cyan-500 shadow-sm"
+                className="w-full bg-slate-50 dark:bg-surface border border-slate-300 dark:border-slate-700 rounded-xl px-3 py-2 text-xs text-slate-900 dark:text-white focus:outline-none focus:border-cyan-500 shadow-sm"
                 placeholder="192.168.1.50 atau domain"
               />
             </div>
@@ -1735,7 +1716,7 @@ export const ServerDetailPage: React.FC = () => {
                 type="number"
                 value={editFormData.port}
                 onChange={(e) => setEditFormData({ ...editFormData, port: e.target.value })}
-                className="w-full bg-slate-50 dark:bg-[#111827] border border-slate-300 dark:border-slate-700 rounded-xl px-3 py-2 text-xs text-slate-900 dark:text-white focus:outline-none focus:border-cyan-500 shadow-sm"
+                className="w-full bg-slate-50 dark:bg-surface border border-slate-300 dark:border-slate-700 rounded-xl px-3 py-2 text-xs text-slate-900 dark:text-white focus:outline-none focus:border-cyan-500 shadow-sm"
                 placeholder="22 / 9100"
               />
             </div>
@@ -1749,7 +1730,7 @@ export const ServerDetailPage: React.FC = () => {
               <select
                 value={editFormData.env}
                 onChange={(e) => setEditFormData({ ...editFormData, env: e.target.value })}
-                className="w-full bg-slate-50 dark:bg-[#111827] border border-slate-300 dark:border-slate-700 rounded-xl px-3 py-2 text-xs text-slate-900 dark:text-white focus:outline-none focus:border-cyan-500 shadow-sm"
+                className="w-full bg-slate-50 dark:bg-surface border border-slate-300 dark:border-slate-700 rounded-xl px-3 py-2 text-xs text-slate-900 dark:text-white focus:outline-none focus:border-cyan-500 shadow-sm"
               >
                 <option value="PRODUCTION">PRODUCTION</option>
                 <option value="STAGING">STAGING</option>
@@ -1765,7 +1746,7 @@ export const ServerDetailPage: React.FC = () => {
                 type="text"
                 value={editFormData.region}
                 onChange={(e) => setEditFormData({ ...editFormData, region: e.target.value })}
-                className="w-full bg-slate-50 dark:bg-[#111827] border border-slate-300 dark:border-slate-700 rounded-xl px-3 py-2 text-xs text-slate-900 dark:text-white focus:outline-none focus:border-cyan-500 shadow-sm"
+                className="w-full bg-slate-50 dark:bg-surface border border-slate-300 dark:border-slate-700 rounded-xl px-3 py-2 text-xs text-slate-900 dark:text-white focus:outline-none focus:border-cyan-500 shadow-sm"
                 placeholder="jakarta-idc / ap-southeast-1"
               />
             </div>
@@ -1779,7 +1760,7 @@ export const ServerDetailPage: React.FC = () => {
               type="text"
               value={editFormData.description}
               onChange={(e) => setEditFormData({ ...editFormData, description: e.target.value })}
-              className="w-full bg-slate-50 dark:bg-[#111827] border border-slate-300 dark:border-slate-700 rounded-xl px-3 py-2 text-xs text-slate-900 dark:text-white focus:outline-none focus:border-cyan-500 shadow-sm font-sans"
+              className="w-full bg-slate-50 dark:bg-surface border border-slate-300 dark:border-slate-700 rounded-xl px-3 py-2 text-xs text-slate-900 dark:text-white focus:outline-none focus:border-cyan-500 shadow-sm font-sans"
               placeholder="e.g. Server hosting Docker containers"
             />
           </div>
@@ -1796,7 +1777,7 @@ export const ServerDetailPage: React.FC = () => {
             <button
               type="submit"
               disabled={updateServerMutation.isPending || !editFormData.name.trim() || !editFormData.host.trim()}
-              className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-cyan-500 hover:bg-cyan-400 text-slate-950 text-xs font-bold font-mono transition shadow-sm shadow-cyan-500/20 disabled:opacity-50 disabled:cursor-not-allowed"
+              className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-cyan-500 hover:bg-cyan-400 text-slate-950 text-xs font-bold font-mono transition shadow-sm  disabled:opacity-50 disabled:cursor-not-allowed"
             >
               {updateServerMutation.isPending ? (
                 <>
@@ -1859,7 +1840,7 @@ export const ServerDetailPage: React.FC = () => {
               type="button"
               disabled={deleteServerMutation.isPending}
               onClick={handleDeleteSubmit}
-              className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-rose-600 hover:bg-rose-500 text-white text-xs font-bold transition shadow-sm shadow-rose-600/20 disabled:opacity-50 disabled:cursor-not-allowed"
+              className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-rose-600 hover:bg-rose-500 text-white text-xs font-bold transition shadow-sm  disabled:opacity-50 disabled:cursor-not-allowed"
             >
               {deleteServerMutation.isPending ? (
                 <>

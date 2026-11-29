@@ -135,7 +135,7 @@ export const ServiceTestCreatorModal: React.FC<ServiceTestCreatorModalProps> = (
 
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-950/70 backdrop-blur-sm animate-in fade-in duration-200">
-      <div className="relative w-full max-w-2xl max-h-[92vh] flex flex-col bg-white dark:bg-[#0B0F19] rounded-3xl border border-slate-200 dark:border-slate-800 shadow-2xl overflow-hidden">
+      <div className="relative w-full max-w-2xl max-h-[92vh] flex flex-col bg-white dark:bg-canvas rounded-3xl border border-slate-200 dark:border-slate-800 shadow-2xl overflow-hidden">
         {/* Header */}
         <div className="px-6 py-4 border-b border-slate-100 dark:border-slate-800/80 flex items-center justify-between bg-slate-50/50 dark:bg-slate-900/40">
           <div className="flex items-center gap-3">
@@ -347,7 +347,7 @@ export const ServiceTestCreatorModal: React.FC<ServiceTestCreatorModalProps> = (
             type="button"
             disabled={isSaving || !flowName.trim() || selectedEndpointIndices.length === 0}
             onClick={handleSave}
-            className="px-5 py-2.5 rounded-xl bg-orange-500 hover:bg-orange-600 disabled:opacity-50 text-white font-black text-xs shadow-md shadow-orange-500/25 flex items-center gap-2 transition cursor-pointer"
+            className="px-5 py-2.5 rounded-xl bg-orange-500 hover:bg-orange-600 disabled:opacity-50 text-white font-black text-xs shadow-md  flex items-center gap-2 transition cursor-pointer"
           >
             {isSaving ? (
               <span className="animate-spin">🌀</span>

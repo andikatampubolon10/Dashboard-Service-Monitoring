@@ -105,7 +105,7 @@ export const AttentionCenter: React.FC<AttentionCenterProps> = ({
           targetName: svc.name,
           targetId: svc.id,
           linkTo: `/services/${svc.id}`,
-          metricBadge: 'Status: OFFLINE',
+          metricBadge: `Offline di ${hostName}`,
           description: `Endpoint ${svc.name} pada host ${hostName} gagal merespon probe ketersediaan port.`,
           recommendation: 'Periksa status container Docker, restart service, atau cek file log untuk melacak kegagalan.',
         });
@@ -137,166 +137,148 @@ export const AttentionCenter: React.FC<AttentionCenterProps> = ({
       }
     }
 
-    // Sort: CRITICAL first, then WARNING
-    return list.sort((a, _b) => (a.severity === 'CRITICAL' ? -1 : 1));
+    // Critical first, then warning, then info; stable within a severity.
+    const rank: Record<AttentionItem['severity'], number> = { CRITICAL: 0, WARNING: 1, INFO: 2 };
+    return list.sort((a, b) => rank[a.severity] - rank[b.severity]);
   }, [servers, services, projects]);
+
+  const [showAll, setShowAll] = useState(false);
 
   if (issues.length === 0) {
     return (
-      <div className="rounded-2xl bg-emerald-500/10 border border-emerald-500/25 p-4 flex items-center justify-between gap-4 font-mono">
-        <div className="flex items-center gap-3">
-          <div className="p-2 rounded-xl bg-emerald-500/15 text-emerald-400">
-            <CheckCircle2 className="w-5 h-5" />
-          </div>
-          <div>
-            <h3 className="text-xs sm:text-sm font-bold text-emerald-600 dark:text-emerald-400">
-              Pusat Perhatian: Semua Infrastruktur Berjalan Normal
-            </h3>
-            <p className="text-[11px] text-slate-500 dark:text-slate-400 mt-0.5">
-              Tidak ada peringatan kritis pada projek, server, maupun microservice. SLA cluster 100% aman.
-            </p>
-          </div>
-        </div>
-        <span className="hidden sm:inline-block px-2.5 py-1 rounded-full text-[10px] font-bold bg-emerald-500/20 text-emerald-400 border border-emerald-500/30">
-          0 INSIDEN AKTIF
+      <section className="card flex items-center gap-4 p-6">
+        <span className="icon-tile h-12 w-12 bg-emerald-50 text-emerald-600 dark:bg-emerald-500/15 dark:text-emerald-300">
+          <CheckCircle2 className="h-6 w-6" />
         </span>
-      </div>
+        <div>
+          <h2 className="text-lg font-bold text-ink">Tidak ada yang perlu ditangani</h2>
+          <p className="mt-0.5 text-sm text-muted">Semua server, service, dan projek yang terpantau dalam kondisi normal.</p>
+        </div>
+      </section>
     );
   }
 
+  const criticalCount = issues.filter((i) => i.severity === 'CRITICAL').length;
+  const visible = showAll ? issues : issues.slice(0, VISIBLE_LIMIT);
+
   return (
-    <div className="rounded-3xl bg-slate-900/90 dark:bg-[#0c1220] border border-rose-500/30 p-5 sm:p-6 shadow-xl space-y-4">
-      {/* Attention Header */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 pb-3 border-b border-slate-800">
-        <div className="flex items-center gap-2.5">
-          <div className="p-2 rounded-xl bg-rose-500/15 border border-rose-500/30 text-rose-400">
-            <ShieldAlert className="w-5 h-5 animate-pulse" />
-          </div>
+    <section className="card overflow-hidden">
+      <header className="flex flex-wrap items-center justify-between gap-3 px-6 pb-4 pt-6">
+        <div className="flex items-center gap-3">
+          <span className="icon-tile h-11 w-11 bg-rose-50 text-rose-600 dark:bg-rose-500/15 dark:text-rose-300">
+            <ShieldAlert className="h-5 w-5" />
+          </span>
           <div>
-            <div className="flex items-center gap-2">
-              <h2 className="text-sm sm:text-base font-bold text-white font-mono tracking-tight">
-                Pusat Perhatian &amp; Tindakan Kritis
-              </h2>
-              <span className="px-2 py-0.5 rounded-full text-[10px] font-mono font-bold bg-rose-500/20 text-rose-400 border border-rose-500/40">
-                {issues.length} Perlu Ditangani
-              </span>
-            </div>
-            <p className="text-xs text-slate-400">
-              Ringkasan komponen projek, server, atau microservice yang membutuhkan tindakan penanganan segera.
+            <h2 className="text-xl font-bold tracking-tight text-ink">Perlu ditangani</h2>
+            <p className="text-sm text-muted">
+              {issues.length} masalah{criticalCount > 0 && ` · ${criticalCount} kritis`}
             </p>
           </div>
         </div>
-      </div>
+      </header>
 
-      {/* Issues List Grid */}
-      <div className="grid grid-cols-1 md:grid-cols-2 gap-3.5">
-        {issues.map((issue) => {
+      <ul className="divide-y divide-line border-t border-line">
+        {visible.map((issue) => {
+          const Icon = ISSUE_ICON[issue.type];
           const isCrit = issue.severity === 'CRITICAL';
           return (
-            <div
-              key={issue.id}
-              className={`p-4 rounded-2xl border transition flex flex-col justify-between ${
-                isCrit
-                  ? 'bg-rose-950/20 border-rose-500/40 hover:border-rose-500/70'
-                  : 'bg-amber-950/20 border-amber-500/40 hover:border-amber-500/70'
-              }`}
-            >
-              <div className="space-y-2">
-                {/* Badge Row */}
-                <div className="flex items-center justify-between gap-2 flex-wrap">
-                  <div className="flex items-center gap-1.5 font-mono">
-                    {issue.type === 'server_disk' ? (
-                      <HardDrive className="w-4 h-4 text-rose-400" />
-                    ) : issue.type === 'service_down' ? (
-                      <Layers className="w-4 h-4 text-rose-400" />
-                    ) : issue.type === 'project_degraded' ? (
-                      <FolderKanban className="w-4 h-4 text-amber-400" />
-                    ) : (
-                      <Server className="w-4 h-4 text-amber-400" />
-                    )}
-                    <span className="text-[11px] font-bold text-slate-200">
-                      {issue.title}
+            <li key={issue.id} className="flex flex-col gap-3 px-6 py-4 lg:flex-row lg:items-center">
+              <div className="flex min-w-0 flex-1 items-start gap-3">
+                <span
+                  className={`icon-tile mt-0.5 h-9 w-9 ${
+                    isCrit
+                      ? 'bg-rose-50 text-rose-600 dark:bg-rose-500/15 dark:text-rose-300'
+                      : 'bg-amber-50 text-amber-600 dark:bg-amber-500/15 dark:text-amber-300'
+                  }`}
+                >
+                  <Icon className="h-[18px] w-[18px]" />
+                </span>
+                <div className="min-w-0">
+                  <div className="flex flex-wrap items-center gap-x-2 gap-y-1">
+                    <span className="truncate font-semibold text-ink">{issue.targetName}</span>
+                    <span
+                      className={`rounded-full px-2 py-0.5 text-xs font-semibold ${
+                        isCrit
+                          ? 'bg-rose-50 text-rose-700 dark:bg-rose-500/15 dark:text-rose-300'
+                          : 'bg-amber-50 text-amber-800 dark:bg-amber-500/15 dark:text-amber-300'
+                      }`}
+                    >
+                      {isCrit ? 'Kritis' : 'Peringatan'}
                     </span>
                   </div>
-
-                  <span
-                    className={`px-2 py-0.5 rounded-md text-[10px] font-mono font-bold border ${
-                      isCrit
-                        ? 'bg-rose-500/20 text-rose-300 border-rose-500/40'
-                        : 'bg-amber-500/20 text-amber-300 border-amber-500/40'
-                    }`}
-                  >
-                    {issue.metricBadge}
-                  </span>
-                </div>
-
-                {/* Target & Description */}
-                <div>
-                  <div className="text-sm font-bold text-white font-mono flex items-center gap-1.5">
-                    <span className="text-slate-400 text-xs">Target:</span>
-                    <span className={isCrit ? 'text-rose-400' : 'text-amber-400'}>
-                      {issue.targetName}
-                    </span>
-                  </div>
-                  <p className="text-xs text-slate-300 mt-1 leading-relaxed">
-                    {issue.description}
+                  <p className="mt-0.5 text-sm text-muted">
+                    {ISSUE_LABEL[issue.type]} · {issue.metricBadge}
                   </p>
-                </div>
-
-                {/* Recommendation */}
-                <div className="text-[11px] font-mono text-slate-400 pt-1 border-t border-slate-800/60">
-                  <strong className="text-slate-300">Rekomendasi:</strong> {issue.recommendation}
                 </div>
               </div>
 
-              {/* Action Buttons */}
-              <div className="mt-4 pt-3 border-t border-slate-800/80 flex items-center justify-end gap-2.5">
+              <div className="flex shrink-0 items-center gap-2 pl-12 lg:pl-0">
                 <button
                   type="button"
                   onClick={() => handleOpenTips(issue, 'guide')}
-                  className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl font-mono text-xs font-bold transition shadow-sm bg-gradient-to-r from-indigo-500/20 to-purple-500/20 hover:from-indigo-500/30 hover:to-purple-500/30 border border-indigo-500/40 text-indigo-300 hover:text-white"
-                  title="Dapatkan tips penanganan masalah berbasis AI"
+                  className="btn-secondary px-3 py-1.5 text-[13px]"
+                  title="Langkah penanganan yang disarankan"
                 >
-                  <Sparkles className="w-3.5 h-3.5 text-indigo-400" />
-                  <span>Tips AI</span>
+                  <Sparkles className="h-3.5 w-3.5 text-violet-500" />
+                  Tips AI
                 </button>
-
                 <button
                   type="button"
                   onClick={() => handleOpenTips(issue, 'prompt')}
-                  className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl font-mono text-xs font-bold transition shadow-sm bg-purple-500/15 hover:bg-purple-500/25 border border-purple-500/35 text-purple-300 hover:text-white"
-                  title="Generate prompt siap salin untuk AI Agent (Cursor, Claude, ChatGPT, dll)"
+                  className="btn-secondary px-3 py-1.5 text-[13px]"
+                  title="Prompt siap salin untuk asisten AI"
                 >
-                  <Bot className="w-3.5 h-3.5 text-purple-400" />
-                  <span>Prompt AI</span>
+                  <Bot className="h-3.5 w-3.5 text-muted" />
+                  Prompt
                 </button>
-
                 <button
                   type="button"
                   onClick={() => navigate(issue.linkTo)}
-                  className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl font-mono text-xs font-bold transition shadow-md ${
-                    isCrit
-                      ? 'bg-rose-500 hover:bg-rose-400 text-white shadow-rose-500/20'
-                      : 'bg-amber-500 hover:bg-amber-400 text-slate-950 shadow-amber-500/20'
-                  }`}
+                  className="btn-primary px-3.5 py-1.5 text-[13px]"
                 >
-                  <span>Tangani Masalah</span>
-                  <ArrowRight className="w-3.5 h-3.5" />
+                  Buka
+                  <ArrowRight className="h-3.5 w-3.5" />
                 </button>
               </div>
-            </div>
+            </li>
           );
         })}
-      </div>
+      </ul>
 
-      {/* Dynamic AI Incident Tips Modal */}
+      {issues.length > VISIBLE_LIMIT && (
+        <div className="border-t border-line px-6 py-3 text-center">
+          <button
+            type="button"
+            onClick={() => setShowAll((v) => !v)}
+            className="text-sm font-semibold text-orange-700 hover:text-orange-800 dark:text-orange-300"
+          >
+            {showAll ? 'Tampilkan lebih sedikit' : `Tampilkan semua (${issues.length})`}
+          </button>
+        </div>
+      )}
+
       <AiIncidentTipsModal
         isOpen={Boolean(selectedIssueForAi)}
         onClose={() => setSelectedIssueForAi(null)}
         incident={selectedIssueForAi}
         initialTab={initialModalTab}
       />
-    </div>
+    </section>
   );
 };
 
+const VISIBLE_LIMIT = 5;
+
+const ISSUE_ICON: Record<AttentionItem['type'], typeof Server> = {
+  server_disk: HardDrive,
+  server_cpu: Server,
+  service_down: Layers,
+  project_degraded: FolderKanban,
+};
+
+const ISSUE_LABEL: Record<AttentionItem['type'], string> = {
+  server_disk: 'Disk hampir penuh',
+  server_cpu: 'Beban CPU tinggi',
+  service_down: 'Service tidak merespons',
+  project_degraded: 'Projek terdampak insiden',
+};

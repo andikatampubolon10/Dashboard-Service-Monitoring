@@ -40,7 +40,7 @@ export const ServiceAlertsTab: React.FC = () => {
     <div className="space-y-6">
       {/* Alert Stats Top Bar */}
       <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
-        <div className="bg-white dark:bg-[#0e1424]/90 border border-slate-200 dark:border-slate-800/90 rounded-2xl p-5 flex items-center justify-between shadow-sm dark:shadow-xl">
+        <div className="bg-white dark:bg-surface/90 border border-slate-200 dark:border-slate-800/90 rounded-2xl p-5 flex items-center justify-between shadow-sm dark:shadow-xl">
           <div>
             <p className="text-xs font-medium text-slate-500 dark:text-slate-400 font-mono">Firing Alerts</p>
             <p className="text-2xl font-bold text-rose-600 dark:text-rose-400 font-mono mt-1">{firingCount}</p>
@@ -50,7 +50,7 @@ export const ServiceAlertsTab: React.FC = () => {
           </div>
         </div>
 
-        <div className="bg-white dark:bg-[#0e1424]/90 border border-slate-200 dark:border-slate-800/90 rounded-2xl p-5 flex items-center justify-between shadow-sm dark:shadow-xl">
+        <div className="bg-white dark:bg-surface/90 border border-slate-200 dark:border-slate-800/90 rounded-2xl p-5 flex items-center justify-between shadow-sm dark:shadow-xl">
           <div>
             <p className="text-xs font-medium text-slate-500 dark:text-slate-400 font-mono">Critical Severity</p>
             <p className="text-2xl font-bold text-amber-600 dark:text-amber-400 font-mono mt-1">{criticalCount}</p>
@@ -60,7 +60,7 @@ export const ServiceAlertsTab: React.FC = () => {
           </div>
         </div>
 
-        <div className="bg-white dark:bg-[#0e1424]/90 border border-slate-200 dark:border-slate-800/90 rounded-2xl p-5 flex items-center justify-between shadow-sm dark:shadow-xl">
+        <div className="bg-white dark:bg-surface/90 border border-slate-200 dark:border-slate-800/90 rounded-2xl p-5 flex items-center justify-between shadow-sm dark:shadow-xl">
           <div>
             <p className="text-xs font-medium text-slate-500 dark:text-slate-400 font-mono">Acknowledged</p>
             <p className="text-2xl font-bold text-cyan-600 dark:text-cyan-400 font-mono mt-1">{acknowledgedCount}</p>

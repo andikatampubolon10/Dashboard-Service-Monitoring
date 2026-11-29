@@ -225,7 +225,7 @@ export const QuickAddServerModal: React.FC<QuickAddServerModalProps> = ({
         )}
 
         {successMsg && (
-          <div className="p-3 rounded-xl bg-emerald-500/10 border border-emerald-500/30 text-emerald-400 flex items-center gap-2">
+          <div className="p-3 rounded-xl bg-emerald-500/10 border border-emerald-500/30 text-emerald-600 dark:text-emerald-400 flex items-center gap-2">
             <CheckCircle2 className="w-4 h-4 shrink-0" />
             <span>{successMsg}</span>
           </div>
@@ -317,13 +317,13 @@ export const QuickAddServerModal: React.FC<QuickAddServerModalProps> = ({
               <label className="block text-slate-700 dark:text-slate-300 font-bold uppercase tracking-wider text-[10px]">
                 Metode Koneksi &amp; Auto-Discovery
               </label>
-              <div className="grid grid-cols-2 gap-2 p-1 bg-slate-100 dark:bg-[#111827] rounded-xl border border-slate-200 dark:border-slate-800">
+              <div className="grid grid-cols-2 gap-2 p-1 bg-slate-100 dark:bg-surface rounded-xl border border-slate-200 dark:border-slate-800">
                 <button
                   type="button"
                   onClick={() => setDiscoveryMode('probe')}
                   className={`py-2 px-3 rounded-lg flex items-center justify-center gap-2 text-xs font-bold transition ${
                     discoveryMode === 'probe'
-                      ? 'bg-white dark:bg-[#1e293b] text-cyan-600 dark:text-cyan-400 shadow-sm border border-slate-200 dark:border-slate-700'
+                      ? 'bg-white dark:bg-slate-800 text-cyan-600 dark:text-cyan-400 shadow-sm border border-slate-200 dark:border-slate-700'
                       : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white'
                   }`}
                 >
@@ -336,7 +336,7 @@ export const QuickAddServerModal: React.FC<QuickAddServerModalProps> = ({
                   onClick={() => setDiscoveryMode('ssh')}
                   className={`py-2 px-3 rounded-lg flex items-center justify-center gap-2 text-xs font-bold transition ${
                     discoveryMode === 'ssh'
-                      ? 'bg-white dark:bg-[#1e293b] text-cyan-600 dark:text-cyan-400 shadow-sm border border-slate-200 dark:border-slate-700'
+                      ? 'bg-white dark:bg-slate-800 text-cyan-600 dark:text-cyan-400 shadow-sm border border-slate-200 dark:border-slate-700'
                       : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white'
                   }`}
                 >
@@ -347,7 +347,7 @@ export const QuickAddServerModal: React.FC<QuickAddServerModalProps> = ({
             </div>
 
             {/* Network Host & Discovery Parameters */}
-            <div className="p-4 rounded-xl bg-slate-50/70 dark:bg-[#0f172a]/60 border border-slate-200 dark:border-slate-800 space-y-3">
+            <div className="p-4 rounded-xl bg-slate-50/70 dark:bg-surface/60 border border-slate-200 dark:border-slate-800 space-y-3">
               <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
                 <div className="sm:col-span-2 space-y-1.5">
                   <label className="block text-slate-700 dark:text-slate-300 font-bold uppercase tracking-wider text-[10px]">
@@ -359,7 +359,7 @@ export const QuickAddServerModal: React.FC<QuickAddServerModalProps> = ({
                     placeholder="e.g. 34.101.207.115, 192.168.1.105 atau localhost"
                     value={formData.host}
                     onChange={(e) => setFormData({ ...formData, host: e.target.value })}
-                    className="w-full bg-white dark:bg-[#111827] border border-slate-300 dark:border-slate-700 rounded-xl px-3.5 py-2 text-xs text-slate-900 dark:text-white focus:outline-none focus:border-cyan-500 shadow-sm"
+                    className="w-full bg-white dark:bg-surface border border-slate-300 dark:border-slate-700 rounded-xl px-3.5 py-2 text-xs text-slate-900 dark:text-white focus:outline-none focus:border-cyan-500 shadow-sm"
                   />
                 </div>
 
@@ -374,7 +374,7 @@ export const QuickAddServerModal: React.FC<QuickAddServerModalProps> = ({
                       max="65535"
                       value={sshConfig.sshPort}
                       onChange={(e) => setSshConfig({ ...sshConfig, sshPort: e.target.value })}
-                      className="w-full bg-white dark:bg-[#111827] border border-slate-300 dark:border-slate-700 rounded-xl px-3.5 py-2 text-xs text-slate-900 dark:text-white focus:outline-none focus:border-cyan-500 shadow-sm"
+                      className="w-full bg-white dark:bg-surface border border-slate-300 dark:border-slate-700 rounded-xl px-3.5 py-2 text-xs text-slate-900 dark:text-white focus:outline-none focus:border-cyan-500 shadow-sm"
                     />
                   </div>
                 ) : (
@@ -389,7 +389,7 @@ export const QuickAddServerModal: React.FC<QuickAddServerModalProps> = ({
                       placeholder="9100"
                       value={formData.port}
                       onChange={(e) => setFormData({ ...formData, port: e.target.value })}
-                      className="w-full bg-white dark:bg-[#111827] border border-slate-300 dark:border-slate-700 rounded-xl px-3.5 py-2 text-xs text-slate-900 dark:text-white focus:outline-none focus:border-cyan-500 shadow-sm"
+                      className="w-full bg-white dark:bg-surface border border-slate-300 dark:border-slate-700 rounded-xl px-3.5 py-2 text-xs text-slate-900 dark:text-white focus:outline-none focus:border-cyan-500 shadow-sm"
                     />
                   </div>
                 )}
@@ -407,7 +407,7 @@ export const QuickAddServerModal: React.FC<QuickAddServerModalProps> = ({
                         placeholder="e.g. ubuntu atau ec2-user"
                         value={sshConfig.username}
                         onChange={(e) => setSshConfig({ ...sshConfig, username: e.target.value })}
-                        className="w-full bg-white dark:bg-[#111827] border border-slate-300 dark:border-slate-700 rounded-xl px-3.5 py-2 text-xs text-slate-900 dark:text-white focus:outline-none focus:border-cyan-500 shadow-sm"
+                        className="w-full bg-white dark:bg-surface border border-slate-300 dark:border-slate-700 rounded-xl px-3.5 py-2 text-xs text-slate-900 dark:text-white focus:outline-none focus:border-cyan-500 shadow-sm"
                       />
                     </div>
                     <div className="space-y-1.5">
@@ -419,7 +419,7 @@ export const QuickAddServerModal: React.FC<QuickAddServerModalProps> = ({
                         placeholder="Password user SSH (jika ada)"
                         value={sshConfig.password}
                         onChange={(e) => setSshConfig({ ...sshConfig, password: e.target.value })}
-                        className="w-full bg-white dark:bg-[#111827] border border-slate-300 dark:border-slate-700 rounded-xl px-3.5 py-2 text-xs text-slate-900 dark:text-white focus:outline-none focus:border-cyan-500 shadow-sm"
+                        className="w-full bg-white dark:bg-surface border border-slate-300 dark:border-slate-700 rounded-xl px-3.5 py-2 text-xs text-slate-900 dark:text-white focus:outline-none focus:border-cyan-500 shadow-sm"
                       />
                     </div>
                   </div>
@@ -457,7 +457,7 @@ export const QuickAddServerModal: React.FC<QuickAddServerModalProps> = ({
                       placeholder="Paste isi file .pem di sini (atau klik 'Pilih File .pem')."
                       value={sshConfig.privateKey}
                       onChange={(e) => setSshConfig({ ...sshConfig, privateKey: e.target.value })}
-                      className="w-full bg-white dark:bg-[#111827] border border-slate-300 dark:border-slate-700 rounded-xl px-3.5 py-2 text-[11px] font-mono text-slate-900 dark:text-white focus:outline-none focus:border-cyan-500 shadow-sm resize-none"
+                      className="w-full bg-white dark:bg-surface border border-slate-300 dark:border-slate-700 rounded-xl px-3.5 py-2 text-[11px] font-mono text-slate-900 dark:text-white focus:outline-none focus:border-cyan-500 shadow-sm resize-none"
                     />
                   </div>
                 </div>
@@ -484,7 +484,7 @@ export const QuickAddServerModal: React.FC<QuickAddServerModalProps> = ({
                     </>
                   ) : (
                     <>
-                      <Sparkles className="w-3.5 h-3.5 text-cyan-200" />
+                      <Sparkles className="w-3.5 h-3.5 text-cyan-700 dark:text-cyan-200" />
                       <span>Tes &amp; Auto-Detect Service</span>
                     </>
                   )}
@@ -509,7 +509,7 @@ export const QuickAddServerModal: React.FC<QuickAddServerModalProps> = ({
 
                 {discoveredData.spec && (
                   <div className="grid grid-cols-3 gap-2">
-                    <div className="p-2.5 rounded-lg bg-white dark:bg-[#111827] border border-slate-200 dark:border-slate-800 text-center">
+                    <div className="p-2.5 rounded-lg bg-white dark:bg-surface border border-slate-200 dark:border-slate-800 text-center">
                       <div className="text-[10px] text-slate-400 flex items-center justify-center gap-1">
                         <Cpu className="w-3 h-3 text-cyan-500" />
                         <span>CPU</span>
@@ -519,7 +519,7 @@ export const QuickAddServerModal: React.FC<QuickAddServerModalProps> = ({
                       </div>
                     </div>
 
-                    <div className="p-2.5 rounded-lg bg-white dark:bg-[#111827] border border-slate-200 dark:border-slate-800 text-center">
+                    <div className="p-2.5 rounded-lg bg-white dark:bg-surface border border-slate-200 dark:border-slate-800 text-center">
                       <div className="text-[10px] text-slate-400 flex items-center justify-center gap-1">
                         <HardDrive className="w-3 h-3 text-emerald-500" />
                         <span>RAM</span>
@@ -529,7 +529,7 @@ export const QuickAddServerModal: React.FC<QuickAddServerModalProps> = ({
                       </div>
                     </div>
 
-                    <div className="p-2.5 rounded-lg bg-white dark:bg-[#111827] border border-slate-200 dark:border-slate-800 text-center">
+                    <div className="p-2.5 rounded-lg bg-white dark:bg-surface border border-slate-200 dark:border-slate-800 text-center">
                       <div className="text-[10px] text-slate-400 flex items-center justify-center gap-1">
                         <Layers className="w-3 h-3 text-amber-500" />
                         <span>Disk SSD</span>
@@ -557,7 +557,7 @@ export const QuickAddServerModal: React.FC<QuickAddServerModalProps> = ({
                             className={`p-2 rounded-lg border flex items-center justify-between gap-2 cursor-pointer transition select-none ${
                               isSelected
                                 ? 'bg-emerald-500/10 border-emerald-500/40 text-emerald-900 dark:text-emerald-100 shadow-sm'
-                                : 'bg-white dark:bg-[#111827] border-slate-200 dark:border-slate-800 opacity-60'
+                                : 'bg-white dark:bg-surface border-slate-200 dark:border-slate-800 opacity-60'
                             }`}
                           >
                             <div className="flex items-center gap-2 min-w-0">
@@ -664,7 +664,7 @@ export const QuickAddServerModal: React.FC<QuickAddServerModalProps> = ({
           <button
             type="submit"
             disabled={isLoading || (mode === 'link_existing' && !selectedServerId)}
-            className="px-4 py-2 rounded-xl bg-gradient-to-r from-cyan-500 to-blue-600 hover:from-cyan-400 hover:to-blue-500 text-white font-bold shadow-md transition disabled:opacity-50 flex items-center gap-1.5"
+            className="btn-primary"
           >
             {isLoading ? <Loader2 className="w-4 h-4 animate-spin" /> : <Plus className="w-4 h-4" />}
             <span>{mode === 'link_existing' ? 'Hubungkan Server' : 'Daftarkan & Hubungkan'}</span>

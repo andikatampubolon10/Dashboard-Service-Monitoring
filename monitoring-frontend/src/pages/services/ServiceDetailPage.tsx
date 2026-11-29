@@ -86,13 +86,17 @@ export const ServiceDetailPage: React.FC = () => {
       {/* Header & Service Switcher */}
       <div className="space-y-4">
         {/* Breadcrumb */}
-        <div className="flex items-center gap-1.5 text-xs font-mono text-slate-500 dark:text-slate-400">
-          <Link to="/services" className="hover:text-orange-500 hover:underline transition">
-            Services
+        <nav aria-label="Breadcrumb" className="flex flex-wrap items-center gap-1.5 text-sm text-muted">
+          <Link to="/" className="transition-colors hover:text-ink">
+            Beranda
           </Link>
-          <span>&gt;</span>
-          <span className="text-slate-800 dark:text-slate-200 font-semibold">{activeService.name}</span>
-        </div>
+          <span aria-hidden>/</span>
+          <Link to="/services" className="transition-colors hover:text-ink">
+            Service
+          </Link>
+          <span aria-hidden>/</span>
+          <span className="font-medium text-ink" aria-current="page">{activeService.name}</span>
+        </nav>
 
         {/* Title, Subtitle, Status line & Quick Switcher */}
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pt-1">
@@ -145,7 +149,7 @@ export const ServiceDetailPage: React.FC = () => {
               <select
                 value={activeService.id}
                 onChange={(e) => navigate(`/services/${e.target.value}`)}
-                className="bg-white dark:bg-[#111827] border border-slate-200 dark:border-slate-800 rounded-xl px-3 py-2 text-xs font-mono text-slate-800 dark:text-slate-200 focus:outline-none focus:border-cyan-500 shadow-sm"
+                className="bg-white dark:bg-surface border border-slate-200 dark:border-slate-800 rounded-xl px-3 py-2 text-xs font-mono text-slate-800 dark:text-slate-200 focus:outline-none focus:border-cyan-500 shadow-sm"
               >
                 {allServices.map((s) => (
                   <option key={s.id} value={s.id}>
@@ -157,7 +161,7 @@ export const ServiceDetailPage: React.FC = () => {
 
             <Link
               to="/services"
-              className="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-white dark:bg-[#111827] border border-slate-200 dark:border-slate-800 text-xs font-semibold text-slate-700 dark:text-slate-200 hover:bg-slate-50 dark:hover:bg-slate-800 hover:text-slate-900 dark:hover:text-white transition shadow-sm font-sans"
+              className="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-white dark:bg-surface border border-slate-200 dark:border-slate-800 text-xs font-semibold text-slate-700 dark:text-slate-200 hover:bg-slate-50 dark:hover:bg-slate-800 hover:text-slate-900 dark:hover:text-white transition shadow-sm font-sans"
             >
               <span>&larr; All Services</span>
             </Link>
@@ -204,7 +208,7 @@ export const ServiceDetailPage: React.FC = () => {
       {/* 5 REAL KPI METRIC CARDS */}
       <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-3.5">
         {/* THROUGHPUT */}
-        <div className="bg-white dark:bg-[#0e1424]/90 border border-slate-200 dark:border-slate-800/90 rounded-2xl p-5 shadow-sm dark:shadow-xl flex flex-col justify-between">
+        <div className="bg-white dark:bg-surface/90 border border-slate-200 dark:border-slate-800/90 rounded-2xl p-5 shadow-sm dark:shadow-xl flex flex-col justify-between">
           <span className="text-[11px] font-bold text-slate-400 uppercase tracking-wider font-mono">
             THROUGHPUT
           </span>
@@ -217,7 +221,7 @@ export const ServiceDetailPage: React.FC = () => {
         </div>
 
         {/* TOTAL REQUESTS */}
-        <div className="bg-white dark:bg-[#0e1424]/90 border border-slate-200 dark:border-slate-800/90 rounded-2xl p-5 shadow-sm dark:shadow-xl flex flex-col justify-between">
+        <div className="bg-white dark:bg-surface/90 border border-slate-200 dark:border-slate-800/90 rounded-2xl p-5 shadow-sm dark:shadow-xl flex flex-col justify-between">
           <span className="text-[11px] font-bold text-slate-400 uppercase tracking-wider font-mono">
             TOTAL REQUESTS
           </span>
@@ -230,7 +234,7 @@ export const ServiceDetailPage: React.FC = () => {
         </div>
 
         {/* ERRORS */}
-        <div className="bg-white dark:bg-[#0e1424]/90 border border-slate-200 dark:border-slate-800/90 rounded-2xl p-5 shadow-sm dark:shadow-xl flex flex-col justify-between">
+        <div className="bg-white dark:bg-surface/90 border border-slate-200 dark:border-slate-800/90 rounded-2xl p-5 shadow-sm dark:shadow-xl flex flex-col justify-between">
           <span className="text-[11px] font-bold text-slate-400 uppercase tracking-wider font-mono">
             ERRORS
           </span>
@@ -248,7 +252,7 @@ export const ServiceDetailPage: React.FC = () => {
         </div>
 
         {/* P99 LATENCY */}
-        <div className="bg-white dark:bg-[#0e1424]/90 border border-slate-200 dark:border-slate-800/90 rounded-2xl p-5 shadow-sm dark:shadow-xl flex flex-col justify-between">
+        <div className="bg-white dark:bg-surface/90 border border-slate-200 dark:border-slate-800/90 rounded-2xl p-5 shadow-sm dark:shadow-xl flex flex-col justify-between">
           <span className="text-[11px] font-bold text-slate-400 uppercase tracking-wider font-mono">
             P99 LATENCY
           </span>
@@ -261,7 +265,7 @@ export const ServiceDetailPage: React.FC = () => {
         </div>
 
         {/* MEMORY (RSS) & CPU */}
-        <div className="bg-white dark:bg-[#0e1424]/90 border border-slate-200 dark:border-slate-800/90 rounded-2xl p-5 shadow-sm dark:shadow-xl flex flex-col justify-between">
+        <div className="bg-white dark:bg-surface/90 border border-slate-200 dark:border-slate-800/90 rounded-2xl p-5 shadow-sm dark:shadow-xl flex flex-col justify-between">
           <span className="text-[11px] font-bold text-slate-400 uppercase tracking-wider font-mono">
             MEMORY (RSS)
           </span>

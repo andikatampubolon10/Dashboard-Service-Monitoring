@@ -461,12 +461,12 @@ export const StressTestResultModal: React.FC<StressTestResultModalProps> = ({
 
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/80 backdrop-blur-sm p-2 sm:p-4 animate-in fade-in duration-200">
-      <div className="w-full max-w-4xl rounded-2xl border border-slate-200/80 dark:border-slate-800 bg-white dark:bg-[#0B0F19] shadow-2xl flex flex-col max-h-[92vh] overflow-hidden">
+      <div className="w-full max-w-4xl rounded-2xl border border-slate-200/80 dark:border-slate-800 bg-white dark:bg-canvas shadow-2xl flex flex-col max-h-[92vh] overflow-hidden">
         
         {/* ============================================================== */}
         {/* HEADER BAR (JELAS, SANTUN & USER FRIENDLY)                     */}
         {/* ============================================================== */}
-        <div className="shrink-0 px-4 sm:px-6 py-3 border-b border-slate-100 dark:border-slate-800/80 flex items-center justify-between bg-white dark:bg-[#0B0F19]">
+        <div className="shrink-0 px-4 sm:px-6 py-3 border-b border-slate-100 dark:border-slate-800/80 flex items-center justify-between bg-white dark:bg-canvas">
           <div className="flex items-center gap-3">
             <div
               className={`flex h-10 w-10 items-center justify-center rounded-xl border shadow-xs shrink-0 ${
@@ -738,7 +738,7 @@ export const StressTestResultModal: React.FC<StressTestResultModalProps> = ({
               </div>
 
               {/* 2. TAHAPAN ALUR PASIEN (STEP FUNNEL INTUITIF - MENUNJUKKAN DATA SEBENARNYA) */}
-              <div className="rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-[#0B0F19] p-3.5 space-y-2 shadow-xs">
+              <div className="rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-canvas p-3.5 space-y-2 shadow-xs">
                 <div className="flex items-center justify-between text-xs">
                   <span className="font-bold text-slate-800 dark:text-slate-200 flex items-center gap-1.5">
                     <Sparkles className="w-3.5 h-3.5 text-orange-500" />
@@ -849,7 +849,7 @@ export const StressTestResultModal: React.FC<StressTestResultModalProps> = ({
               </div>
 
               {/* TABEL MATRIKS EKSEKUSI TAHAPAN BERURUTAN (STEP EXECUTION MATRIX) */}
-              <div className="rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-[#0B0F19] overflow-hidden shadow-xs">
+              <div className="rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-canvas overflow-hidden shadow-xs">
                 <div className="p-3 bg-slate-50 dark:bg-slate-900/80 border-b border-slate-200 dark:border-slate-800 flex items-center justify-between">
                   <span className="text-xs font-black text-slate-900 dark:text-white flex items-center gap-1.5">
                     <Layers className="w-4 h-4 text-orange-500" />
@@ -1318,7 +1318,7 @@ export const StressTestResultModal: React.FC<StressTestResultModalProps> = ({
             <button
               type="button"
               onClick={onClose}
-              className="inline-flex items-center justify-center gap-1.5 rounded-lg bg-gradient-to-r from-orange-500 to-amber-500 hover:from-orange-600 hover:to-amber-600 text-white px-5 py-2 text-xs font-bold shadow-sm transition cursor-pointer"
+              className="btn-primary"
             >
               <CheckCircle2 className="w-4 h-4" />
               Selesai &amp; Tutup

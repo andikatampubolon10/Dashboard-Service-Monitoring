@@ -20,6 +20,9 @@ import { Project, Server as ServerType } from '../../types';
 import { ProjectService } from '../../services/projectService';
 import { monitoringApi } from '../../services/monitoringApi';
 import { QuickCreateProjectModal } from '../../components/common/QuickCreateProjectModal';
+import { MetricCard } from '../../components/common/MetricCard';
+import { StatusBadge } from '../../components/common/StatusBadge';
+import { getProjectHealth } from '../../utils/projectHealth';
 import { Bell } from 'lucide-react';
 
 export const ProjectListPage: React.FC = () => {
@@ -108,106 +111,41 @@ export const ProjectListPage: React.FC = () => {
     return projects.reduce((acc, p) => acc + (p.upServicesCount || 0), 0);
   }, [projects]);
 
-  const overallHealthRate = totalServices > 0 ? Math.round((totalUpServices / totalServices) * 100) : 100;
+  // No service data means no rate — not a made-up 100%.
+  const overallHealthRate = totalServices > 0 ? Math.round((totalUpServices / totalServices) * 100) : null;
 
   return (
     <div className="space-y-6">
-      {/* Page Header */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-slate-200 dark:border-slate-800 pb-5">
+      <header className="flex flex-col gap-4 pt-2 sm:flex-row sm:items-end sm:justify-between">
         <div>
-          <div className="flex items-center gap-3">
-            <div className="w-10 h-10 rounded-xl bg-orange-500/10 dark:bg-orange-500/20 border border-orange-500/30 flex items-center justify-center text-orange-600 dark:text-orange-400">
-              <FolderKanban className="w-6 h-6" />
-            </div>
-            <div>
-              <h1 className="text-xl font-bold text-slate-900 dark:text-white tracking-tight">
-                Menu Projek & Ekosistem
-              </h1>
-              <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5">
-                Kelola projek, kelompokkan server, dan pantau hierarki <span className="font-semibold text-orange-600 dark:text-orange-400">Projek &rarr; Server &rarr; Service</span>.
-              </p>
-            </div>
-          </div>
+          <h1 className="text-4xl font-bold tracking-tight text-ink">Projek</h1>
+          <p className="mt-1 text-[15px] text-muted">Kelompokkan server ke dalam projek dan atur alert per projek.</p>
         </div>
-
-        <div className="flex items-center gap-3">
-          <button
-            onClick={fetchData}
-            disabled={isLoading}
-            className="flex items-center gap-2 px-3 py-2 text-xs font-medium rounded-lg border border-slate-200 dark:border-slate-700 hover:bg-slate-100 dark:hover:bg-slate-800 transition text-slate-600 dark:text-slate-300"
-            title="Muat ulang data"
-          >
-            <RefreshCw className={`w-3.5 h-3.5 ${isLoading ? 'animate-spin' : ''}`} />
-            <span>Refresh</span>
+        <div className="flex items-center gap-2">
+          <button onClick={fetchData} disabled={isLoading} className="btn-secondary" title="Muat ulang data">
+            <RefreshCw className={`h-4 w-4 ${isLoading ? 'animate-spin' : ''}`} />
+            Muat ulang
           </button>
-
-          <button
-            onClick={openCreateModal}
-            className="flex items-center gap-2 px-4 py-2 text-xs font-semibold rounded-lg bg-orange-600 hover:bg-orange-700 text-white shadow-sm shadow-orange-600/30 transition transform hover:-translate-y-0.5"
-          >
-            <Plus className="w-4 h-4" />
-            <span>Tambah Projek Baru</span>
+          <button onClick={openCreateModal} className="btn-primary">
+            <Plus className="h-4 w-4" />
+            Projek baru
           </button>
         </div>
-      </div>
+      </header>
 
-      {/* KPI Stats Banner */}
-      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-        <div className="bg-white dark:bg-[#111622] rounded-xl border border-slate-200 dark:border-slate-800/80 p-4 shadow-sm">
-          <div className="flex items-center justify-between">
-            <span className="text-xs font-medium text-slate-500 dark:text-slate-400">Total Projek</span>
-            <div className="w-7 h-7 rounded-lg bg-blue-500/10 text-blue-500 flex items-center justify-center">
-              <FolderKanban className="w-4 h-4" />
-            </div>
-          </div>
-          <div className="mt-2 flex items-baseline gap-2">
-            <span className="text-2xl font-bold text-slate-900 dark:text-white">{projects.length}</span>
-            <span className="text-[11px] text-slate-500">Ekosistem Aktif</span>
-          </div>
-        </div>
-
-        <div className="bg-white dark:bg-[#111622] rounded-xl border border-slate-200 dark:border-slate-800/80 p-4 shadow-sm">
-          <div className="flex items-center justify-between">
-            <span className="text-xs font-medium text-slate-500 dark:text-slate-400">Server Terkelola</span>
-            <div className="w-7 h-7 rounded-lg bg-indigo-500/10 text-indigo-500 flex items-center justify-center">
-              <Server className="w-4 h-4" />
-            </div>
-          </div>
-          <div className="mt-2 flex items-baseline gap-2">
-            <span className="text-2xl font-bold text-slate-900 dark:text-white">{totalServersManaged}</span>
-            <span className="text-[11px] text-slate-500">dari {allServers.length} Host</span>
-          </div>
-        </div>
-
-        <div className="bg-white dark:bg-[#111622] rounded-xl border border-slate-200 dark:border-slate-800/80 p-4 shadow-sm">
-          <div className="flex items-center justify-between">
-            <span className="text-xs font-medium text-slate-500 dark:text-slate-400">Service Terkelola</span>
-            <div className="w-7 h-7 rounded-lg bg-amber-500/10 text-amber-500 flex items-center justify-center">
-              <Network className="w-4 h-4" />
-            </div>
-          </div>
-          <div className="mt-2 flex items-baseline gap-2">
-            <span className="text-2xl font-bold text-slate-900 dark:text-white">{totalServices}</span>
-            <span className="text-[11px] text-emerald-600 dark:text-emerald-400 font-medium">({totalUpServices} UP)</span>
-          </div>
-        </div>
-
-        <div className="bg-white dark:bg-[#111622] rounded-xl border border-slate-200 dark:border-slate-800/80 p-4 shadow-sm">
-          <div className="flex items-center justify-between">
-            <span className="text-xs font-medium text-slate-500 dark:text-slate-400">Tingkat Kesehatan</span>
-            <div className={`w-7 h-7 rounded-lg flex items-center justify-center ${overallHealthRate >= 90 ? 'bg-emerald-500/10 text-emerald-500' : 'bg-amber-500/10 text-amber-500'}`}>
-              <Activity className="w-4 h-4" />
-            </div>
-          </div>
-          <div className="mt-2 flex items-baseline gap-2">
-            <span className="text-2xl font-bold text-slate-900 dark:text-white">{overallHealthRate}%</span>
-            <span className="text-[11px] text-slate-500">Reliability Rate</span>
-          </div>
-        </div>
+      <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
+        <MetricCard title="Projek" value={projects.length} subtext="terdaftar" />
+        <MetricCard title="Server" value={totalServersManaged} subtext={`dari ${allServers.length} server terdaftar`} />
+        <MetricCard title="Service" value={totalServices} subtext={`${totalUpServices} merespons normal`} />
+        <MetricCard
+          title="Service normal"
+          value={overallHealthRate === null ? '—' : `${overallHealthRate}%`}
+          subtext={overallHealthRate === null ? 'belum ada data service' : 'dari seluruh service projek'}
+        />
       </div>
 
       {/* Filter & Search Bar */}
-      <div className="flex flex-col sm:flex-row items-center justify-between gap-3 bg-white dark:bg-[#111622] p-3 rounded-xl border border-slate-200 dark:border-slate-800/80 shadow-sm">
+      <div className="flex flex-col sm:flex-row items-center justify-between gap-3 bg-white dark:bg-surface p-3 rounded-xl border border-slate-200 dark:border-slate-800/80 shadow-sm">
         <div className="relative w-full sm:w-80">
           <Search className="w-4 h-4 absolute left-3 top-2.5 text-slate-400" />
           <input
@@ -238,8 +176,8 @@ export const ProjectListPage: React.FC = () => {
 
       {/* Project Cards Grid */}
       {filteredProjects.length === 0 ? (
-        <div className="text-center py-16 bg-white dark:bg-[#111622] rounded-xl border border-slate-200 dark:border-slate-800/80 p-6">
-          <FolderKanban className="w-12 h-12 mx-auto text-slate-300 dark:text-slate-600 mb-3" />
+        <div className="text-center py-16 bg-white dark:bg-surface rounded-xl border border-slate-200 dark:border-slate-800/80 p-6">
+          <FolderKanban className="w-12 h-12 mx-auto text-slate-700 dark:text-slate-300 dark:text-slate-600 mb-3" />
           <h3 className="text-sm font-semibold text-slate-900 dark:text-white">Tidak ada projek ditemukan</h3>
           <p className="text-xs text-slate-500 dark:text-slate-400 mt-1 max-w-sm mx-auto">
             {searchTerm || selectedEnv !== 'all'
@@ -257,14 +195,13 @@ export const ProjectListPage: React.FC = () => {
       ) : (
         <div className="grid grid-cols-1 lg:grid-cols-2 gap-5">
           {filteredProjects.map((project) => {
-            const upPct = project.servicesCount > 0 ? Math.round((project.upServicesCount / project.servicesCount) * 100) : 100;
-            const isHealthy = project.status === 'HEALTHY';
-            const isDegraded = project.status === 'DEGRADED';
+            const health = getProjectHealth(project);
+            const upPct = health.upPct;
 
             return (
               <div
                 key={project.id}
-                className="bg-white dark:bg-[#111622] rounded-xl border border-slate-200 dark:border-slate-800/80 shadow-sm hover:border-orange-500/40 transition-all flex flex-col justify-between overflow-hidden group"
+                className="bg-white dark:bg-surface rounded-xl border border-slate-200 dark:border-slate-800/80 shadow-sm hover:border-orange-500/40 transition-all flex flex-col justify-between overflow-hidden group"
               >
                 <div>
                   {/* Card Header */}
@@ -290,22 +227,7 @@ export const ProjectListPage: React.FC = () => {
 
                       {/* Status Badges */}
                       <div className="flex flex-col items-end gap-1.5 shrink-0">
-                        <span
-                          className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[10px] font-bold uppercase tracking-wider ${
-                            isHealthy
-                              ? 'bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border border-emerald-500/30'
-                              : isDegraded
-                              ? 'bg-amber-500/10 text-amber-600 dark:text-amber-400 border border-amber-500/30'
-                              : 'bg-rose-500/10 text-rose-600 dark:text-rose-400 border border-rose-500/30'
-                          }`}
-                        >
-                          <span
-                            className={`w-1.5 h-1.5 rounded-full ${
-                              isHealthy ? 'bg-emerald-500 animate-pulse' : isDegraded ? 'bg-amber-500' : 'bg-rose-500'
-                            }`}
-                          />
-                          {project.status}
-                        </span>
+                        <StatusBadge status={health.status} label={health.label} />
 
                         <span className="text-[10px] font-semibold uppercase px-2 py-0.5 rounded bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 border border-slate-200 dark:border-slate-700">
                           {project.env || 'PRODUCTION'}
@@ -370,18 +292,18 @@ export const ProjectListPage: React.FC = () => {
                           <span>Ketersediaan Service:</span>
                         </span>
                         <span className="font-bold text-slate-900 dark:text-white">
-                          {project.upServicesCount} / {project.servicesCount} UP ({upPct}%)
+                          {upPct === null
+                            ? 'Belum ada data service'
+                            : `${project.upServicesCount} / ${project.servicesCount} normal (${upPct}%)`}
                         </span>
                       </div>
                       <div className="w-full h-2 rounded-full bg-slate-100 dark:bg-slate-800 overflow-hidden flex">
-                        <div
-                          className="bg-emerald-500 h-full transition-all duration-500"
-                          style={{ width: `${upPct}%` }}
-                        />
-                        <div
-                          className="bg-rose-500 h-full transition-all duration-500"
-                          style={{ width: `${100 - upPct}%` }}
-                        />
+                        {upPct !== null && (
+                          <>
+                            <div className="bg-emerald-500 h-full transition-all duration-500" style={{ width: `${upPct}%` }} />
+                            <div className="bg-rose-500 h-full transition-all duration-500" style={{ width: `${100 - upPct}%` }} />
+                          </>
+                        )}
                       </div>
                     </div>
 
@@ -475,7 +397,7 @@ export const ProjectListPage: React.FC = () => {
       {/* Modal: Hapus Projek */}
       {deleteTarget && (
         <div className="fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-4">
-          <div className="bg-white dark:bg-[#111622] rounded-2xl border border-slate-200 dark:border-slate-800 shadow-xl max-w-md w-full p-6 space-y-4 animate-in fade-in zoom-in-95 duration-200">
+          <div className="bg-white dark:bg-surface rounded-2xl border border-slate-200 dark:border-slate-800 shadow-xl max-w-md w-full p-6 space-y-4 animate-in fade-in zoom-in-95 duration-200">
             <div className="flex items-center gap-3 text-rose-600">
               <div className="w-10 h-10 rounded-xl bg-rose-500/10 flex items-center justify-center">
                 <AlertTriangle className="w-6 h-6" />

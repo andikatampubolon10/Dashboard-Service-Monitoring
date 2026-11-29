@@ -20,6 +20,7 @@ import {
   Globe,
 } from 'lucide-react';
 import { Service } from '../../types';
+import { Segmented } from '../../components/common/Segmented';
 
 function formatUptimeSeconds(seconds: number): string {
   if (!seconds || seconds <= 0) return '0s';
@@ -71,7 +72,7 @@ export const ServiceListPage: React.FC = () => {
 
   const [searchQuery, setSearchQuery] = useState('');
   const [filterStack, setFilterStack] = useState<'all' | 'nodejs' | 'go'>('all');
-  const [filterStatus, setFilterStatus] = useState<'active-connected' | 'all' | 'UP' | 'DOWN'>('active-connected');
+  const [filterStatus, setFilterStatus] = useState<'active-connected' | 'all' | 'UP' | 'DOWN'>('all');
   const [filterLocation, setFilterLocation] = useState<'all' | 'local' | 'remote'>('all');
   const [sortKey, setSortKey] = useState<string>('status');
   const [sortAsc, setSortAsc] = useState<boolean>(true);
@@ -86,7 +87,6 @@ export const ServiceListPage: React.FC = () => {
     healthData?.monitoring?.servicesDown ??
     services.filter((s) => s.rawStatus === 'DOWN' || s.status === 'critical' || s.status === 'offline').length;
 
-  const activeConnectedCount = services.filter((s) => s.rawStatus === 'UP' || s.status === 'healthy').length;
 
   const totalRps = useMemo(() => {
     if (metricsSummary?.services && metricsSummary.services.length > 0) {
@@ -212,9 +212,9 @@ export const ServiceListPage: React.FC = () => {
       return <ChevronsUpDown className="w-3 h-3 text-slate-500 opacity-60 ml-1 inline-block shrink-0" />;
     }
     return sortAsc ? (
-      <ChevronUp className="w-3 h-3 text-cyan-400 ml-1 inline-block shrink-0" />
+      <ChevronUp className="w-3 h-3 text-cyan-600 dark:text-cyan-400 ml-1 inline-block shrink-0" />
     ) : (
-      <ChevronDown className="w-3 h-3 text-cyan-400 ml-1 inline-block shrink-0" />
+      <ChevronDown className="w-3 h-3 text-cyan-600 dark:text-cyan-400 ml-1 inline-block shrink-0" />
     );
   };
 
@@ -232,27 +232,15 @@ export const ServiceListPage: React.FC = () => {
       {/* Top Header & Telemetry Mode */}
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div>
-          <h1 className="text-2xl font-bold text-slate-900 dark:text-white tracking-tight">
-            Microservices Telemetry
-          </h1>
-          <p className="text-xs text-slate-500 dark:text-slate-400 mt-1">
-            Data real per proses service dari <span className="font-mono text-cyan-500">/api/services</span> & <span className="font-mono text-cyan-500">/api/metrics/summary</span>
-          </p>
-        </div>
-
-        <div className="flex items-center gap-2 self-start sm:self-center px-3 py-1.5 rounded-xl bg-slate-100 dark:bg-[#0a0f1d] border border-slate-200 dark:border-slate-800 text-xs font-mono select-none">
-          <span className="relative flex h-2 w-2">
-            <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75"></span>
-            <span className="relative inline-flex rounded-full h-2 w-2 bg-emerald-500"></span>
-          </span>
-          <span className="text-slate-700 dark:text-slate-300 font-medium">Scraper Active (5s)</span>
+          <h1 className="text-4xl font-bold tracking-tight text-ink">Service</h1>
+          <p className="mt-1 text-[15px] text-muted">Throughput, error, dan latensi tiap service yang dipantau.</p>
         </div>
       </div>
 
       {/* 4 TOP SUMMARY KPI CARDS */}
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
         {/* 1. BACKEND HEALTH */}
-        <div className="p-4 rounded-2xl bg-white dark:bg-[#0a0f1d] border border-slate-200 dark:border-slate-800/80 shadow-sm dark:shadow-xl flex items-center justify-between">
+        <div className="p-4 rounded-2xl bg-white dark:bg-canvas border border-slate-200 dark:border-slate-800/80 shadow-sm dark:shadow-xl flex items-center justify-between">
           <div>
             <span className="text-[11px] font-bold text-slate-400 uppercase tracking-wider font-mono">
               BACKEND (/health)
@@ -273,7 +261,7 @@ export const ServiceListPage: React.FC = () => {
         </div>
 
         {/* 2. TOTAL SERVICES */}
-        <div className="p-4 rounded-2xl bg-white dark:bg-[#0a0f1d] border border-slate-200 dark:border-slate-800/80 shadow-sm dark:shadow-xl flex items-center justify-between">
+        <div className="p-4 rounded-2xl bg-white dark:bg-canvas border border-slate-200 dark:border-slate-800/80 shadow-sm dark:shadow-xl flex items-center justify-between">
           <div>
             <span className="text-[11px] font-bold text-slate-400 uppercase tracking-wider font-mono">
               TOTAL SERVICES
@@ -293,7 +281,7 @@ export const ServiceListPage: React.FC = () => {
         </div>
 
         {/* 3. SYSTEM THROUGHPUT */}
-        <div className="p-4 rounded-2xl bg-white dark:bg-[#0a0f1d] border border-slate-200 dark:border-slate-800/80 shadow-sm dark:shadow-xl flex items-center justify-between">
+        <div className="p-4 rounded-2xl bg-white dark:bg-canvas border border-slate-200 dark:border-slate-800/80 shadow-sm dark:shadow-xl flex items-center justify-between">
           <div>
             <span className="text-[11px] font-bold text-slate-400 uppercase tracking-wider font-mono">
               SYSTEM THROUGHPUT
@@ -309,7 +297,7 @@ export const ServiceListPage: React.FC = () => {
         </div>
 
         {/* 4. SCRAPER TARGETS */}
-        <div className="p-4 rounded-2xl bg-white dark:bg-[#0a0f1d] border border-slate-200 dark:border-slate-800/80 shadow-sm dark:shadow-xl flex items-center justify-between">
+        <div className="p-4 rounded-2xl bg-white dark:bg-canvas border border-slate-200 dark:border-slate-800/80 shadow-sm dark:shadow-xl flex items-center justify-between">
           <div>
             <span className="text-[11px] font-bold text-slate-400 uppercase tracking-wider font-mono">
               SCRAPE TARGETS
@@ -330,112 +318,38 @@ export const ServiceListPage: React.FC = () => {
 
       {/* FILTER BUTTONS & SEARCH BAR */}
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-        {/* Quick Filter Pills */}
-        <div className="flex items-center gap-1.5 flex-wrap">
-          {/* TAB 1: UP / Aktif (Default) */}
-          <button
-            onClick={() => {
-              setFilterStack('all');
-              setFilterStatus('active-connected');
-            }}
-            className={`px-3 py-1.5 rounded-xl text-xs font-mono font-bold transition shadow-sm flex items-center gap-1.5 ${
-              filterStatus === 'active-connected'
-                ? 'bg-gradient-to-r from-cyan-600 to-blue-600 text-white shadow-cyan-500/20'
-                : 'bg-white dark:bg-[#0a0f1d] border border-slate-200 dark:border-slate-800 text-slate-600 dark:text-slate-300 hover:text-cyan-500'
-            }`}
-          >
-            <span className="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
-            <span>Aktif &amp; Terhubung ({activeConnectedCount})</span>
-          </button>
-
-          {/* TAB 3: UP */}
-          <button
-            onClick={() => setFilterStatus(filterStatus === 'UP' ? 'active-connected' : 'UP')}
-            className={`px-3 py-1.5 rounded-xl text-xs font-mono font-bold transition shadow-sm ${
-              filterStatus === 'UP'
-                ? 'bg-emerald-600 text-white'
-                : 'bg-white dark:bg-[#0a0f1d] border border-slate-200 dark:border-slate-800 text-emerald-600 dark:text-emerald-400 hover:bg-emerald-50 dark:hover:bg-emerald-950/20'
-            }`}
-          >
-            UP ({servicesUp})
-          </button>
-
-          {/* TAB 4: Semua */}
-          <button
-            onClick={() => {
-              setFilterStack('all');
-              setFilterStatus('all');
-            }}
-            className={`px-3 py-1.5 rounded-xl text-xs font-mono font-bold transition shadow-sm ${
-              filterStack === 'all' && filterStatus === 'all'
-                ? 'bg-slate-800 dark:bg-slate-700 text-white'
-                : 'bg-white dark:bg-[#0a0f1d] border border-slate-200 dark:border-slate-800 text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white'
-            }`}
-          >
-            Semua ({services.length})
-          </button>
-
-          {/* TAB 5: Node.js */}
-          <button
-            onClick={() => setFilterStack(filterStack === 'nodejs' ? 'all' : 'nodejs')}
-            className={`px-3 py-1.5 rounded-xl text-xs font-mono font-bold transition shadow-sm ${
-              filterStack === 'nodejs'
-                ? 'bg-emerald-500 text-white'
-                : 'bg-white dark:bg-[#0a0f1d] border border-slate-200 dark:border-slate-800 text-emerald-600 dark:text-emerald-400 hover:bg-emerald-50 dark:hover:bg-emerald-950/20'
-            }`}
-          >
-            Node.js ({nodeCount})
-          </button>
-
-          {/* TAB 6: Go */}
-          <button
-            onClick={() => setFilterStack(filterStack === 'go' ? 'all' : 'go')}
-            className={`px-3 py-1.5 rounded-xl text-xs font-mono font-bold transition shadow-sm ${
-              filterStack === 'go'
-                ? 'bg-cyan-500 text-white'
-                : 'bg-white dark:bg-[#0a0f1d] border border-slate-200 dark:border-slate-800 text-cyan-600 dark:text-cyan-400 hover:bg-cyan-50 dark:hover:bg-cyan-950/20'
-            }`}
-          >
-            Go ({goCount})
-          </button>
-
-          {/* TAB 7: DOWN */}
-          <button
-            onClick={() => setFilterStatus(filterStatus === 'DOWN' ? 'active-connected' : 'DOWN')}
-            className={`px-3 py-1.5 rounded-xl text-xs font-mono font-bold transition shadow-sm ${
-              filterStatus === 'DOWN'
-                ? 'bg-rose-500 text-white'
-                : 'bg-white dark:bg-[#0a0f1d] border border-slate-200 dark:border-slate-800 text-rose-600 dark:text-rose-400 hover:bg-rose-50 dark:hover:bg-rose-950/20'
-            }`}
-          >
-            DOWN ({servicesDown})
-          </button>
-
-          {/* TAB 8: Server Lokal */}
-          <button
-            onClick={() => setFilterLocation(filterLocation === 'local' ? 'all' : 'local')}
-            className={`px-3 py-1.5 rounded-xl text-xs font-mono font-bold transition shadow-sm flex items-center gap-1.5 ${
-              filterLocation === 'local'
-                ? 'bg-blue-600 text-white'
-                : 'bg-white dark:bg-[#0a0f1d] border border-slate-200 dark:border-slate-800 text-blue-600 dark:text-blue-400 hover:bg-blue-50 dark:hover:bg-blue-950/20'
-            }`}
-          >
-            <Laptop className="w-3.5 h-3.5" />
-            <span>Lokal ({localCount})</span>
-          </button>
-
-          {/* TAB 9: Server Remote Online */}
-          <button
-            onClick={() => setFilterLocation(filterLocation === 'remote' ? 'all' : 'remote')}
-            className={`px-3 py-1.5 rounded-xl text-xs font-mono font-bold transition shadow-sm flex items-center gap-1.5 ${
-              filterLocation === 'remote'
-                ? 'bg-purple-600 text-white'
-                : 'bg-white dark:bg-[#0a0f1d] border border-slate-200 dark:border-slate-800 text-purple-600 dark:text-purple-400 hover:bg-purple-50 dark:hover:bg-purple-950/20'
-            }`}
-          >
-            <Globe className="w-3.5 h-3.5" />
-            <span>Remote Online ({remoteCount})</span>
-          </button>
+        {/* Filters: three independent segmented groups */}
+        <div className="flex flex-wrap items-center gap-2">
+          <Segmented
+            label="Status"
+            value={filterStatus === 'active-connected' ? 'UP' : filterStatus}
+            onChange={(v) => setFilterStatus(v as typeof filterStatus)}
+            options={[
+              { value: 'all', label: `Semua ${services.length}` },
+              { value: 'UP', label: `Normal ${servicesUp}` },
+              { value: 'DOWN', label: `Bermasalah ${servicesDown}` },
+            ]}
+          />
+          <Segmented
+            label="Stack"
+            value={filterStack}
+            onChange={(v) => setFilterStack(v as typeof filterStack)}
+            options={[
+              { value: 'all', label: 'Semua stack' },
+              { value: 'nodejs', label: `Node.js ${nodeCount}` },
+              { value: 'go', label: `Go ${goCount}` },
+            ]}
+          />
+          <Segmented
+            label="Lokasi"
+            value={filterLocation}
+            onChange={(v) => setFilterLocation(v as typeof filterLocation)}
+            options={[
+              { value: 'all', label: 'Semua lokasi' },
+              { value: 'local', label: `Lokal ${localCount}` },
+              { value: 'remote', label: `Remote ${remoteCount}` },
+            ]}
+          />
         </div>
 
         <div className="flex items-center gap-2">
@@ -447,7 +361,7 @@ export const ServiceListPage: React.FC = () => {
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
               placeholder="Search service / stack..."
-              className="w-full bg-white dark:bg-[#0a0f1d] border border-slate-200 dark:border-slate-800 rounded-xl pl-9 pr-14 py-1.5 text-xs text-slate-900 dark:text-white placeholder-slate-400 dark:placeholder-slate-500 focus:outline-none focus:border-cyan-500 transition font-mono shadow-sm"
+              className="w-full bg-white dark:bg-canvas border border-slate-200 dark:border-slate-800 rounded-xl pl-9 pr-14 py-1.5 text-xs text-slate-900 dark:text-white placeholder-slate-400 dark:placeholder-slate-500 focus:outline-none focus:border-cyan-500 transition font-mono shadow-sm"
             />
             <span className="absolute right-3 top-1/2 -translate-y-1/2 text-[10px] text-slate-400 dark:text-slate-500 font-mono select-none">
               {filteredServices.length}
@@ -457,7 +371,7 @@ export const ServiceListPage: React.FC = () => {
           {/* Toggle All Expand Button */}
           <button
             onClick={toggleAllExpand}
-            className="px-3 py-1.5 rounded-xl text-xs font-medium bg-white dark:bg-[#0a0f1d] border border-slate-200 dark:border-slate-800 text-slate-700 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-slate-800/60 transition whitespace-nowrap shadow-sm"
+            className="px-3 py-1.5 rounded-xl text-xs font-medium bg-white dark:bg-canvas border border-slate-200 dark:border-slate-800 text-slate-700 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-slate-800/60 transition whitespace-nowrap shadow-sm"
           >
             {expandedRows.size === services.length ? 'Collapse Semua' : 'Expand Semua'}
           </button>
@@ -465,7 +379,7 @@ export const ServiceListPage: React.FC = () => {
       </div>
 
       {/* REAL SERVICES TELEMETRY COLUMN TABLE WITH INLINE EXPAND/COLLAPSE */}
-      <div className="bg-white dark:bg-[#0a0f1d] border border-slate-200 dark:border-slate-800/80 rounded-2xl overflow-hidden shadow-sm dark:shadow-2xl">
+      <div className="bg-white dark:bg-canvas border border-slate-200 dark:border-slate-800/80 rounded-2xl overflow-hidden shadow-sm dark:shadow-2xl">
         {isLoading ? (
           <div className="p-6">
             <TableSkeleton rows={7} />
@@ -589,14 +503,14 @@ export const ServiceListPage: React.FC = () => {
                       <React.Fragment key={service.id}>
                         <tr
                           onClick={() => navigate(`/services/${service.id}`)}
-                          className={`hover:bg-slate-50 dark:hover:bg-[#131b2e]/60 transition cursor-pointer select-none ${
-                            isExpanded ? 'bg-slate-50/80 dark:bg-[#131b2e]/80 font-medium' : ''
+                          className={`hover:bg-slate-50 dark:hover:bg-surface/60 transition cursor-pointer select-none ${
+                            isExpanded ? 'bg-slate-50/80 dark:bg-surface/80 font-medium' : ''
                           }`}
                         >
                           {/* EXPAND TOGGLE ICON */}
                           <td className="py-3.5 px-3 text-center text-cyan-500 font-bold" onClick={(e) => { e.stopPropagation(); toggleExpand(service.id); }}>
                             {isExpanded ? (
-                              <ChevronDown className="w-4 h-4 mx-auto text-cyan-400" />
+                              <ChevronDown className="w-4 h-4 mx-auto text-cyan-600 dark:text-cyan-400" />
                             ) : (
                               <ChevronUp className="w-4 h-4 mx-auto rotate-90 text-slate-400 group-hover:text-cyan-400" />
                             )}
@@ -701,7 +615,7 @@ export const ServiceListPage: React.FC = () => {
                               <div className="space-y-4">
                                 
                                 {/* URL & Connection Strip */}
-                                <div className="flex flex-wrap items-center justify-between gap-2 p-3 rounded-xl bg-white dark:bg-[#070b14] border border-slate-200 dark:border-slate-800/80 text-xs">
+                                <div className="flex flex-wrap items-center justify-between gap-2 p-3 rounded-xl bg-white dark:bg-canvas border border-slate-200 dark:border-slate-800/80 text-xs">
                                   <div className="flex items-center gap-2">
                                     <span className="text-[10px] font-bold text-slate-400 uppercase font-mono">Service URL:</span>
                                     <span className="font-mono text-slate-800 dark:text-slate-200 font-semibold">{service.url}</span>
@@ -721,7 +635,7 @@ export const ServiceListPage: React.FC = () => {
                                 {/* Deep Metrics Grid */}
                                 <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 text-xs">
                                   {/* Throughput */}
-                                  <div className="p-3 rounded-xl bg-white dark:bg-[#070b14] border border-slate-200 dark:border-slate-800/80">
+                                  <div className="p-3 rounded-xl bg-white dark:bg-canvas border border-slate-200 dark:border-slate-800/80">
                                     <div className="flex items-center justify-between text-[11px] text-slate-400 mb-1">
                                       <span>Throughput (RPS)</span>
                                       <Activity className="w-3.5 h-3.5 text-cyan-500" />
@@ -735,7 +649,7 @@ export const ServiceListPage: React.FC = () => {
                                   </div>
 
                                   {/* Latency Percentiles */}
-                                  <div className="p-3 rounded-xl bg-white dark:bg-[#070b14] border border-slate-200 dark:border-slate-800/80">
+                                  <div className="p-3 rounded-xl bg-white dark:bg-canvas border border-slate-200 dark:border-slate-800/80">
                                     <div className="flex items-center justify-between text-[11px] text-slate-400 mb-1">
                                       <span>Latency Quantiles</span>
                                       <span className="text-[10px] font-mono text-cyan-500">P50 / P95 / P99</span>
@@ -749,7 +663,7 @@ export const ServiceListPage: React.FC = () => {
                                   </div>
 
                                   {/* Memory Breakdown */}
-                                  <div className="p-3 rounded-xl bg-white dark:bg-[#070b14] border border-slate-200 dark:border-slate-800/80">
+                                  <div className="p-3 rounded-xl bg-white dark:bg-canvas border border-slate-200 dark:border-slate-800/80">
                                     <div className="flex items-center justify-between text-[11px] text-slate-400 mb-1">
                                       <span>Memory Breakdown</span>
                                       <Database className="w-3.5 h-3.5 text-emerald-500" />
@@ -763,7 +677,7 @@ export const ServiceListPage: React.FC = () => {
                                   </div>
 
                                   {/* Error Rate & FDs */}
-                                  <div className="p-3 rounded-xl bg-white dark:bg-[#070b14] border border-slate-200 dark:border-slate-800/80">
+                                  <div className="p-3 rounded-xl bg-white dark:bg-canvas border border-slate-200 dark:border-slate-800/80">
                                     <div className="flex items-center justify-between text-[11px] text-slate-400 mb-1">
                                       <span>Errors & Sockets</span>
                                       <AlertTriangle className="w-3.5 h-3.5 text-rose-500" />

@@ -3,24 +3,33 @@ import { Clock } from 'lucide-react';
 import { useGlobalFilters } from '../../context/FilterContext';
 import { TimeRangePreset } from '../../types';
 
+const OPTIONS: { value: TimeRangePreset; label: string }[] = [
+  { value: '5m', label: '5 menit terakhir' },
+  { value: '15m', label: '15 menit terakhir' },
+  { value: '1h', label: '1 jam terakhir' },
+  { value: '6h', label: '6 jam terakhir' },
+  { value: '24h', label: '24 jam terakhir' },
+  { value: '7d', label: '7 hari terakhir' },
+];
+
 export const TimeRangePicker: React.FC = () => {
   const { filter, setTimeRange } = useGlobalFilters();
 
   return (
-    <div className="flex items-center bg-slate-100 dark:bg-slate-800/90 rounded-lg px-2.5 py-1 border border-slate-200 dark:border-slate-700 text-xs shadow-sm">
-      <Clock className="w-3.5 h-3.5 text-cyan-600 dark:text-cyan-400 mr-1.5" />
+    <label className="flex h-9 items-center gap-2 rounded-full border border-line bg-surface pl-3 pr-2 text-sm text-ink">
+      <Clock className="h-4 w-4 text-muted" />
+      <span className="sr-only">Rentang waktu</span>
       <select
         value={filter.timeRange}
         onChange={(e) => setTimeRange(e.target.value as TimeRangePreset)}
-        className="bg-transparent text-slate-800 dark:text-white font-medium focus:outline-none cursor-pointer"
+        className="cursor-pointer bg-transparent pr-1 font-medium focus:outline-none dark:[color-scheme:dark]"
       >
-        <option value="5m" className="dark:bg-slate-900">Last 5 Minutes</option>
-        <option value="15m" className="dark:bg-slate-900">Last 15 Minutes</option>
-        <option value="1h" className="dark:bg-slate-900">Last 1 Hour</option>
-        <option value="6h" className="dark:bg-slate-900">Last 6 Hours</option>
-        <option value="24h" className="dark:bg-slate-900">Last 24 Hours</option>
-        <option value="7d" className="dark:bg-slate-900">Last 7 Days</option>
+        {OPTIONS.map((o) => (
+          <option key={o.value} value={o.value}>
+            {o.label}
+          </option>
+        ))}
       </select>
-    </div>
+    </label>
   );
 };

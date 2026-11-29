@@ -13,6 +13,8 @@ import {
   Layers,
 } from "lucide-react";
 import { Project, Server as ServerType } from "../../types";
+import { StatusBadge } from "../../components/common/StatusBadge";
+import { getProjectHealth } from "../../utils/projectHealth";
 
 interface StressTestProjectListPageProps {
   projects: Project[];
@@ -47,39 +49,19 @@ export const StressTestProjectListPage: React.FC<StressTestProjectListPageProps>
   return (
     <div className="space-y-6 animate-in fade-in duration-200">
       {/* Header */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-slate-200 dark:border-slate-800 pb-5">
+      <header className="flex flex-col gap-4 pt-2 sm:flex-row sm:items-end sm:justify-between">
         <div>
-          <div className="flex items-center gap-3">
-            <div className="w-10 h-10 rounded-xl bg-orange-500/10 dark:bg-orange-500/20 border border-orange-500/30 flex items-center justify-center text-orange-600 dark:text-orange-400">
-              <FolderKanban className="w-6 h-6" />
-            </div>
-            <div>
-              <h1 className="text-xl font-bold text-slate-900 dark:text-white tracking-tight">
-                Menu Pengujian Beban &amp; Stress Test
-              </h1>
-              <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5">
-                Pilih projek untuk menguji keandalan server dan microservices menggunakan{" "}
-                <span className="font-semibold text-orange-600 dark:text-orange-400">Grafana k6 Engine</span>.
-              </p>
-            </div>
-          </div>
+          <h1 className="text-4xl font-bold tracking-tight text-ink">Stress Test</h1>
+          <p className="mt-1 text-[15px] text-muted">Pilih projek untuk menguji beban server dan service dengan k6.</p>
         </div>
-
-        <div className="flex items-center gap-3">
-          <button
-            onClick={onRefresh}
-            disabled={isLoading}
-            className="flex items-center gap-2 px-3 py-2 text-xs font-medium rounded-lg border border-slate-200 dark:border-slate-700 hover:bg-slate-100 dark:hover:bg-slate-800 transition text-slate-600 dark:text-slate-300 cursor-pointer"
-            title="Muat ulang data projek"
-          >
-            <RefreshCw className={`w-3.5 h-3.5 ${isLoading ? "animate-spin" : ""}`} />
-            <span>Refresh</span>
-          </button>
-        </div>
-      </div>
+        <button onClick={onRefresh} disabled={isLoading} className="btn-secondary" title="Muat ulang data projek">
+          <RefreshCw className={`h-4 w-4 ${isLoading ? "animate-spin" : ""}`} />
+          Muat ulang
+        </button>
+      </header>
 
       {/* Filter & Search Bar */}
-      <div className="flex flex-col sm:flex-row items-center justify-between gap-3 bg-white dark:bg-[#111622] p-3 rounded-xl border border-slate-200 dark:border-slate-800/80 shadow-sm">
+      <div className="flex flex-col sm:flex-row items-center justify-between gap-3 bg-white dark:bg-surface p-3 rounded-xl border border-slate-200 dark:border-slate-800/80 shadow-sm">
         <div className="relative w-full sm:w-80">
           <Search className="w-4 h-4 absolute left-3 top-2.5 text-slate-400" />
           <input
@@ -112,12 +94,12 @@ export const StressTestProjectListPage: React.FC<StressTestProjectListPageProps>
       {isLoading ? (
         <div className="grid grid-cols-1 lg:grid-cols-2 gap-5">
           {[1, 2].map((i) => (
-            <div key={i} className="h-64 rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-[#111622] p-6 animate-pulse space-y-4" />
+            <div key={i} className="h-64 rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-surface p-6 animate-pulse space-y-4" />
           ))}
         </div>
       ) : filteredProjects.length === 0 ? (
-        <div className="text-center py-16 bg-white dark:bg-[#111622] rounded-xl border border-slate-200 dark:border-slate-800/80 p-6">
-          <FolderKanban className="w-12 h-12 mx-auto text-slate-300 dark:text-slate-600 mb-3" />
+        <div className="text-center py-16 bg-white dark:bg-surface rounded-xl border border-slate-200 dark:border-slate-800/80 p-6">
+          <FolderKanban className="w-12 h-12 mx-auto text-slate-700 dark:text-slate-300 dark:text-slate-600 mb-3" />
           <h3 className="text-sm font-semibold text-slate-900 dark:text-white">Tidak ada projek ditemukan</h3>
           <p className="text-xs text-slate-500 dark:text-slate-400 mt-1 max-w-sm mx-auto">
             Coba sesuaikan kata kunci pencarian atau filter environment Anda.
@@ -126,15 +108,14 @@ export const StressTestProjectListPage: React.FC<StressTestProjectListPageProps>
       ) : (
         <div className="grid grid-cols-1 lg:grid-cols-2 gap-5">
           {filteredProjects.map((project) => {
-            const upPct = project.servicesCount > 0 ? Math.round((project.upServicesCount / project.servicesCount) * 100) : 100;
-            const isHealthy = project.status === "HEALTHY";
-            const isDegraded = project.status === "DEGRADED";
+            const health = getProjectHealth(project);
+            const upPct = health.upPct;
 
             return (
               <div
                 key={project.id}
                 onClick={() => onSelectProject(project.id)}
-                className="bg-white dark:bg-[#111622] rounded-xl border border-slate-200 dark:border-slate-800/80 shadow-sm hover:border-orange-500/40 hover:shadow-md transition-all flex flex-col justify-between overflow-hidden group cursor-pointer"
+                className="bg-white dark:bg-surface rounded-xl border border-slate-200 dark:border-slate-800/80 shadow-sm hover:border-orange-500/40 hover:shadow-md transition-all flex flex-col justify-between overflow-hidden group cursor-pointer"
               >
                 <div>
                   {/* Card Header */}
@@ -157,22 +138,7 @@ export const StressTestProjectListPage: React.FC<StressTestProjectListPageProps>
 
                       {/* Status Badges */}
                       <div className="flex flex-col items-end gap-1.5 shrink-0">
-                        <span
-                          className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[10px] font-bold uppercase tracking-wider ${
-                            isHealthy
-                              ? "bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border border-emerald-500/30"
-                              : isDegraded
-                              ? "bg-amber-500/10 text-amber-600 dark:text-amber-400 border border-amber-500/30"
-                              : "bg-rose-500/10 text-rose-600 dark:text-rose-400 border border-rose-500/30"
-                          }`}
-                        >
-                          <span
-                            className={`w-1.5 h-1.5 rounded-full ${
-                              isHealthy ? "bg-emerald-500 animate-pulse" : isDegraded ? "bg-amber-500" : "bg-rose-500"
-                            }`}
-                          />
-                          {project.status || "HEALTHY"}
-                        </span>
+                        <StatusBadge status={health.status} label={health.label} />
 
                         <span className="text-[10px] font-semibold uppercase px-2 py-0.5 rounded bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 border border-slate-200 dark:border-slate-700">
                           {project.env || "PRODUCTION"}
@@ -196,7 +162,6 @@ export const StressTestProjectListPage: React.FC<StressTestProjectListPageProps>
                             )
                           </span>
                         </span>
-                        <span className="text-[11px] text-slate-400">Node Cloud GCP</span>
                       </div>
 
                       {(project.servers && project.servers.length > 0
@@ -228,7 +193,7 @@ export const StressTestProjectListPage: React.FC<StressTestProjectListPageProps>
                         </div>
                       ) : (
                         <div className="text-xs text-slate-400 italic p-2.5 rounded-lg border border-dashed border-slate-200 dark:border-slate-800 text-center">
-                          Server otomatis terdeteksi via jaringan monitoring
+                          Belum ada server di projek ini
                         </div>
                       )}
                     </div>
@@ -241,18 +206,18 @@ export const StressTestProjectListPage: React.FC<StressTestProjectListPageProps>
                           <span>Ketersediaan Service:</span>
                         </span>
                         <span className="font-bold text-slate-900 dark:text-white">
-                          {project.upServicesCount || 0} / {project.servicesCount || 0} UP ({upPct}%)
+                          {upPct === null
+                            ? "Belum ada data service"
+                            : `${project.upServicesCount || 0} / ${project.servicesCount || 0} normal (${upPct}%)`}
                         </span>
                       </div>
                       <div className="w-full h-2 rounded-full bg-slate-100 dark:bg-slate-800 overflow-hidden flex">
-                        <div
-                          className="bg-emerald-500 h-full transition-all duration-500"
-                          style={{ width: `${upPct}%` }}
-                        />
-                        <div
-                          className="bg-rose-500 h-full transition-all duration-500"
-                          style={{ width: `${100 - upPct}%` }}
-                        />
+                        {upPct !== null && (
+                          <>
+                            <div className="bg-emerald-500 h-full transition-all duration-500" style={{ width: `${upPct}%` }} />
+                            <div className="bg-rose-500 h-full transition-all duration-500" style={{ width: `${100 - upPct}%` }} />
+                          </>
+                        )}
                       </div>
                     </div>
 

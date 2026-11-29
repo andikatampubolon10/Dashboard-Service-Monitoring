@@ -298,7 +298,7 @@ export const QuickCreateProjectModal: React.FC<QuickCreateProjectModalProps> = (
         {/* ═══════════════════════════════════════════════════════════════ */}
         {/* BAGIAN 1: IDENTITAS PROJEK (LANGKAH PERTAMA & UTAMA)          */}
         {/* ═══════════════════════════════════════════════════════════════ */}
-        <div className="p-4 rounded-xl bg-slate-50/70 dark:bg-[#0f172a]/60 border border-slate-200 dark:border-slate-800 space-y-3">
+        <div className="p-4 rounded-xl bg-slate-50/70 dark:bg-surface/60 border border-slate-200 dark:border-slate-800 space-y-3">
           <div className="flex items-center gap-2 pb-1 border-b border-slate-200/60 dark:border-slate-800 text-slate-900 dark:text-white font-bold text-xs">
             <span className="w-5 h-5 rounded-full bg-orange-600 text-white flex items-center justify-center text-[10px]">1</span>
             <span>Identitas &amp; Lingkungan Projek</span>
@@ -316,7 +316,7 @@ export const QuickCreateProjectModal: React.FC<QuickCreateProjectModalProps> = (
               placeholder="misal: Telemedicine Tara AI, Core Banking API"
               value={name}
               onChange={(e) => setName(e.target.value)}
-              className="w-full bg-white dark:bg-[#111827] border border-slate-300 dark:border-slate-700 rounded-xl px-3.5 py-2 text-xs text-slate-900 dark:text-white focus:outline-none focus:border-orange-500 shadow-sm"
+              className="w-full bg-white dark:bg-surface border border-slate-300 dark:border-slate-700 rounded-xl px-3.5 py-2 text-xs text-slate-900 dark:text-white focus:outline-none focus:border-orange-500 shadow-sm"
             />
           </div>
 
@@ -329,7 +329,7 @@ export const QuickCreateProjectModal: React.FC<QuickCreateProjectModalProps> = (
               <select
                 value={env}
                 onChange={(e) => setEnv(e.target.value as any)}
-                className="w-full bg-white dark:bg-[#111827] border border-slate-300 dark:border-slate-700 rounded-xl px-3 py-2 text-xs text-slate-900 dark:text-white focus:outline-none focus:border-orange-500 shadow-sm"
+                className="w-full bg-white dark:bg-surface border border-slate-300 dark:border-slate-700 rounded-xl px-3 py-2 text-xs text-slate-900 dark:text-white focus:outline-none focus:border-orange-500 shadow-sm"
               >
                 <option value="PRODUCTION">PRODUCTION (Live Publik)</option>
                 <option value="STAGING">STAGING (Testing / QA)</option>
@@ -346,7 +346,7 @@ export const QuickCreateProjectModal: React.FC<QuickCreateProjectModalProps> = (
                 placeholder="Catatan tujuan atau cakupan sistem"
                 value={description}
                 onChange={(e) => setDescription(e.target.value)}
-                className="w-full bg-white dark:bg-[#111827] border border-slate-300 dark:border-slate-700 rounded-xl px-3 py-2 text-xs text-slate-900 dark:text-white focus:outline-none focus:border-orange-500 shadow-sm"
+                className="w-full bg-white dark:bg-surface border border-slate-300 dark:border-slate-700 rounded-xl px-3 py-2 text-xs text-slate-900 dark:text-white focus:outline-none focus:border-orange-500 shadow-sm"
               />
             </div>
           </div>
@@ -355,7 +355,7 @@ export const QuickCreateProjectModal: React.FC<QuickCreateProjectModalProps> = (
         {/* ═══════════════════════════════════════════════════════════════ */}
         {/* BAGIAN 2: ALOKASI SERVER HOST KE PROJEK                       */}
         {/* ═══════════════════════════════════════════════════════════════ */}
-        <div className="p-4 rounded-xl bg-slate-50/70 dark:bg-[#0f172a]/60 border border-slate-200 dark:border-slate-800 space-y-3">
+        <div className="p-4 rounded-xl bg-slate-50/70 dark:bg-surface/60 border border-slate-200 dark:border-slate-800 space-y-3">
           <div className="flex items-center justify-between pb-1 border-b border-slate-200/60 dark:border-slate-800">
             <div className="flex items-center gap-2 text-slate-900 dark:text-white font-bold text-xs">
               <span className="w-5 h-5 rounded-full bg-orange-600 text-white flex items-center justify-center text-[10px]">2</span>
@@ -367,7 +367,7 @@ export const QuickCreateProjectModal: React.FC<QuickCreateProjectModalProps> = (
           </div>
 
           {servers.length === 0 ? (
-            <div className="p-3 rounded-xl bg-white dark:bg-[#111827] border border-dashed border-slate-200 dark:border-slate-800 text-slate-400 text-center text-xs">
+            <div className="p-3 rounded-xl bg-white dark:bg-surface border border-dashed border-slate-200 dark:border-slate-800 text-slate-400 text-center text-xs">
               Belum ada server terdaftar. Anda dapat menambahkan server setelah projek dibuat.
             </div>
           ) : (
@@ -381,7 +381,7 @@ export const QuickCreateProjectModal: React.FC<QuickCreateProjectModalProps> = (
                     className={`flex items-center justify-between p-2 rounded-xl border cursor-pointer text-xs transition ${
                       isSelected
                         ? 'bg-orange-500/10 border-orange-500/40 text-orange-600 dark:text-orange-400 font-semibold shadow-xs'
-                        : 'bg-white dark:bg-[#111827] border-slate-200 dark:border-slate-800 text-slate-600 dark:text-slate-300 hover:border-slate-400'
+                        : 'bg-white dark:bg-surface border-slate-200 dark:border-slate-800 text-slate-600 dark:text-slate-300 hover:border-slate-400'
                     }`}
                   >
                     <div className="flex items-center gap-2">
@@ -419,13 +419,13 @@ export const QuickCreateProjectModal: React.FC<QuickCreateProjectModalProps> = (
           </div>
 
           {/* Segmented Switcher (Persis seperti Create Server) */}
-          <div className="grid grid-cols-2 gap-2 p-1 bg-slate-100 dark:bg-[#111827] rounded-xl border border-slate-200 dark:border-slate-800">
+          <div className="grid grid-cols-2 gap-2 p-1 bg-slate-100 dark:bg-surface rounded-xl border border-slate-200 dark:border-slate-800">
             <button
               type="button"
               onClick={() => setNotificationMode('slack')}
               className={`py-2 px-3 rounded-lg flex items-center justify-center gap-2 text-xs font-bold transition ${
                 notificationMode === 'slack'
-                  ? 'bg-white dark:bg-[#1e293b] text-orange-600 dark:text-orange-400 shadow-sm border border-slate-200 dark:border-slate-700'
+                  ? 'bg-white dark:bg-slate-800 text-orange-600 dark:text-orange-400 shadow-sm border border-slate-200 dark:border-slate-700'
                   : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white'
               }`}
             >
@@ -438,7 +438,7 @@ export const QuickCreateProjectModal: React.FC<QuickCreateProjectModalProps> = (
               onClick={() => setNotificationMode('none')}
               className={`py-2 px-3 rounded-lg flex items-center justify-center gap-2 text-xs font-bold transition ${
                 notificationMode === 'none'
-                  ? 'bg-white dark:bg-[#1e293b] text-orange-600 dark:text-orange-400 shadow-sm border border-slate-200 dark:border-slate-700'
+                  ? 'bg-white dark:bg-slate-800 text-orange-600 dark:text-orange-400 shadow-sm border border-slate-200 dark:border-slate-700'
                   : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white'
               }`}
             >
@@ -448,7 +448,7 @@ export const QuickCreateProjectModal: React.FC<QuickCreateProjectModalProps> = (
           </div>
 
           {notificationMode === 'slack' && (
-            <div className="p-4 rounded-xl bg-slate-50/70 dark:bg-[#0f172a]/60 border border-slate-200 dark:border-slate-800 space-y-3 animate-in fade-in">
+            <div className="p-4 rounded-xl bg-slate-50/70 dark:bg-surface/60 border border-slate-200 dark:border-slate-800 space-y-3 animate-in fade-in">
               {/* Webhook Input with Test Button & Channel Label */}
               <div className="space-y-1.5">
                 <div className="flex items-center justify-between">
@@ -462,7 +462,7 @@ export const QuickCreateProjectModal: React.FC<QuickCreateProjectModalProps> = (
                       placeholder="#alerts"
                       value={slackChannel}
                       onChange={(e) => setSlackChannel(e.target.value)}
-                      className="w-24 bg-white dark:bg-[#111827] border border-slate-300 dark:border-slate-700 rounded-lg px-2 py-0.5 text-[10px] text-slate-900 dark:text-white font-mono focus:outline-none"
+                      className="w-24 bg-white dark:bg-surface border border-slate-300 dark:border-slate-700 rounded-lg px-2 py-0.5 text-[10px] text-slate-900 dark:text-white font-mono focus:outline-none"
                     />
                   </div>
                 </div>
@@ -475,7 +475,7 @@ export const QuickCreateProjectModal: React.FC<QuickCreateProjectModalProps> = (
                       setSlackWebhookUrl(e.target.value);
                       if (testResult) setTestResult(null);
                     }}
-                    className="flex-1 bg-white dark:bg-[#111827] border border-slate-300 dark:border-slate-700 rounded-xl px-3.5 py-2 text-xs text-slate-900 dark:text-white focus:outline-none focus:border-orange-500 shadow-sm font-mono"
+                    className="flex-1 bg-white dark:bg-surface border border-slate-300 dark:border-slate-700 rounded-xl px-3.5 py-2 text-xs text-slate-900 dark:text-white focus:outline-none focus:border-orange-500 shadow-sm font-mono"
                   />
                   <button
                     type="button"
@@ -515,7 +515,7 @@ export const QuickCreateProjectModal: React.FC<QuickCreateProjectModalProps> = (
                   <label className={`p-2 rounded-xl border cursor-pointer transition text-xs flex items-center gap-2 ${
                     alertServerDown
                       ? 'bg-rose-500/10 border-rose-500/40 text-rose-600 dark:text-rose-400 font-bold'
-                      : 'bg-white dark:bg-[#111827] border-slate-200 dark:border-slate-800 text-slate-400'
+                      : 'bg-white dark:bg-surface border-slate-200 dark:border-slate-800 text-slate-400'
                   }`}>
                     <input
                       type="checkbox"
@@ -529,7 +529,7 @@ export const QuickCreateProjectModal: React.FC<QuickCreateProjectModalProps> = (
                   <label className={`p-2 rounded-xl border cursor-pointer transition text-xs flex items-center gap-2 ${
                     alertServiceDown
                       ? 'bg-amber-500/10 border-amber-500/40 text-amber-600 dark:text-amber-400 font-bold'
-                      : 'bg-white dark:bg-[#111827] border-slate-200 dark:border-slate-800 text-slate-400'
+                      : 'bg-white dark:bg-surface border-slate-200 dark:border-slate-800 text-slate-400'
                   }`}>
                     <input
                       type="checkbox"
@@ -543,7 +543,7 @@ export const QuickCreateProjectModal: React.FC<QuickCreateProjectModalProps> = (
                   <label className={`p-2 rounded-xl border cursor-pointer transition text-xs flex items-center gap-2 ${
                     alertRecovery
                       ? 'bg-emerald-500/10 border-emerald-500/40 text-emerald-600 dark:text-emerald-400 font-bold'
-                      : 'bg-white dark:bg-[#111827] border-slate-200 dark:border-slate-800 text-slate-400'
+                      : 'bg-white dark:bg-surface border-slate-200 dark:border-slate-800 text-slate-400'
                   }`}>
                     <input
                       type="checkbox"
@@ -575,7 +575,7 @@ export const QuickCreateProjectModal: React.FC<QuickCreateProjectModalProps> = (
                         className={`p-1.5 rounded-lg border text-center transition ${
                           messageStyle === st.id
                             ? 'bg-orange-500/15 border-orange-500 text-orange-600 dark:text-orange-400 font-bold'
-                            : 'bg-white dark:bg-[#111827] border-slate-200 dark:border-slate-800 text-slate-500'
+                            : 'bg-white dark:bg-surface border-slate-200 dark:border-slate-800 text-slate-500'
                         }`}
                       >
                         <div className="text-[11px]">{st.label}</div>
@@ -602,7 +602,7 @@ export const QuickCreateProjectModal: React.FC<QuickCreateProjectModalProps> = (
                         className={`p-1.5 rounded-lg border text-center transition ${
                           mentionChoice === m.id
                             ? 'bg-orange-500/15 border-orange-500 text-orange-600 dark:text-orange-400 font-bold'
-                            : 'bg-white dark:bg-[#111827] border-slate-200 dark:border-slate-800 text-slate-500'
+                            : 'bg-white dark:bg-surface border-slate-200 dark:border-slate-800 text-slate-500'
                         }`}
                       >
                         <div className="text-[11px] font-mono">{m.label}</div>
@@ -623,12 +623,12 @@ export const QuickCreateProjectModal: React.FC<QuickCreateProjectModalProps> = (
                   placeholder="Contoh: Segera hubungi On-Call PIC atau restart container"
                   value={teamNote}
                   onChange={(e) => setTeamNote(e.target.value)}
-                  className="w-full bg-white dark:bg-[#111827] border border-slate-300 dark:border-slate-700 rounded-xl px-3.5 py-2 text-xs text-slate-900 dark:text-white focus:outline-none focus:border-orange-500 shadow-sm"
+                  className="w-full bg-white dark:bg-surface border border-slate-300 dark:border-slate-700 rounded-xl px-3.5 py-2 text-xs text-slate-900 dark:text-white focus:outline-none focus:border-orange-500 shadow-sm"
                 />
               </div>
 
               {/* Visual Message Preview */}
-              <div className="p-3 rounded-xl bg-white dark:bg-[#111827] border border-slate-200 dark:border-slate-800 border-l-4 border-l-rose-500 space-y-1.5">
+              <div className="p-3 rounded-xl bg-white dark:bg-surface border border-slate-200 dark:border-slate-800 border-l-4 border-l-rose-500 space-y-1.5">
                 <div className="flex items-center gap-1.5 text-[10px] font-bold text-slate-400 uppercase tracking-wider">
                   <MessageSquare className="w-3.5 h-3.5 text-orange-500" />
                   <span>Pratinjau Pesan Yang Diterima Tim di Slack:</span>
@@ -654,7 +654,7 @@ export const QuickCreateProjectModal: React.FC<QuickCreateProjectModalProps> = (
           <button
             type="submit"
             disabled={isLoading || !name.trim()}
-            className="px-4 py-2 rounded-xl bg-gradient-to-r from-orange-500 to-amber-600 hover:from-orange-400 hover:to-amber-500 text-white font-bold shadow-md transition disabled:opacity-50 flex items-center gap-1.5"
+            className="btn-primary"
           >
             {isLoading ? (
               <Loader2 className="w-4 h-4 animate-spin" />

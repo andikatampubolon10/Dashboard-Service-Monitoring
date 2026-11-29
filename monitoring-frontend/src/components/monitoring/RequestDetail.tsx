@@ -31,9 +31,9 @@ export const RequestDetail: React.FC<RequestDetailProps> = ({ request, isOpen, o
       }
       subtitle={
         <div className="flex items-center gap-3 font-mono text-[11px] text-slate-400">
-          <span>Service: <strong className="text-cyan-400">{request.serviceName}</strong></span>
+          <span>Service: <strong className="text-cyan-600 dark:text-cyan-400">{request.serviceName}</strong></span>
           <span>&bull;</span>
-          <span>Trace ID: <button onClick={handleCopyTrace} className="text-cyan-400 hover:underline inline-flex items-center gap-1">{request.traceId} <Copy className="w-3 h-3" /></button></span>
+          <span>Trace ID: <button onClick={handleCopyTrace} className="text-cyan-600 dark:text-cyan-400 hover:underline inline-flex items-center gap-1">{request.traceId} <Copy className="w-3 h-3" /></button></span>
         </div>
       }
       maxWidth="3xl"
@@ -71,19 +71,19 @@ export const RequestDetail: React.FC<RequestDetailProps> = ({ request, isOpen, o
             <div className="space-y-2 text-[11px]">
               <div className="flex items-center justify-between p-2 rounded bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800">
                 <span className="flex items-center gap-1.5 text-slate-600 dark:text-slate-300">
-                  <Globe className="w-3 h-3 text-cyan-400" /> DNS Lookup
+                  <Globe className="w-3 h-3 text-cyan-600 dark:text-cyan-400" /> DNS Lookup
                 </span>
                 <span className="font-bold text-emerald-500">{request.breakdown.dnsMs} ms</span>
               </div>
               <div className="flex items-center justify-between p-2 rounded bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800">
                 <span className="flex items-center gap-1.5 text-slate-600 dark:text-slate-300">
-                  <ShieldCheck className="w-3 h-3 text-cyan-400" /> TCP Connect + TLS Handshake
+                  <ShieldCheck className="w-3 h-3 text-cyan-600 dark:text-cyan-400" /> TCP Connect + TLS Handshake
                 </span>
                 <span className="font-bold text-emerald-500">{request.breakdown.tcpTlsMs} ms</span>
               </div>
               <div className="flex items-center justify-between p-2 rounded bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800">
                 <span className="flex items-center gap-1.5 text-slate-600 dark:text-slate-300">
-                  <ArrowRight className="w-3 h-3 text-cyan-400" /> Internal Server Processing
+                  <ArrowRight className="w-3 h-3 text-cyan-600 dark:text-cyan-400" /> Internal Server Processing
                 </span>
                 <span className="font-bold text-slate-700 dark:text-slate-300">{request.breakdown.processingMs} ms</span>
               </div>

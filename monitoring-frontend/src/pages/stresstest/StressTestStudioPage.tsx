@@ -542,7 +542,7 @@ export const StressTestStudioPage: React.FC<StressTestStudioPageProps> = ({
   return (
     <div className="space-y-4 animate-in fade-in duration-150">
       {/* ─── WORKSPACE HEADER BAR ─────────────────────────────────────── */}
-      <div className="rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-[#111622] p-3.5 sm:p-4 shadow-sm">
+      <div className="rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-surface p-3.5 sm:p-4 shadow-sm">
         <div className="flex flex-col md:flex-row md:items-center md:justify-between gap-3">
           <div className="flex items-center gap-3">
             <button
@@ -606,7 +606,7 @@ export const StressTestStudioPage: React.FC<StressTestStudioPageProps> = ({
         {/* KOLOM KIRI: Konfigurasi & Tombol Start/Stop (Above the fold, no scroll!) */}
         <div className="lg:col-span-5 space-y-3.5">
           {/* Card 1: Pilihan Skenario & Microservice */}
-          <div className="rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-[#111622] p-4 shadow-sm space-y-3">
+          <div className="rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-surface p-4 shadow-sm space-y-3">
             <div className="flex items-center justify-between">
               <span className="text-xs font-black text-slate-900 dark:text-white uppercase tracking-wider flex items-center gap-1.5">
                 <Layers className="w-3.5 h-3.5 text-orange-500" />
@@ -774,7 +774,7 @@ export const StressTestStudioPage: React.FC<StressTestStudioPageProps> = ({
           </div>
 
           {/* Card 2: Parameter Beban (Load Test vs Stress Test) */}
-          <div className="rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-[#111622] p-4 shadow-sm space-y-3">
+          <div className="rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-surface p-4 shadow-sm space-y-3">
             <div className="flex items-center justify-between">
               <span className="text-xs font-black text-slate-900 dark:text-white uppercase tracking-wider flex items-center gap-1.5">
                 <Users className="w-3.5 h-3.5 text-orange-500" />
@@ -884,7 +884,7 @@ export const StressTestStudioPage: React.FC<StressTestStudioPageProps> = ({
           </div>
 
           {/* Card 3: Tombol Eksekusi (Start / Stop) */}
-          <div className="rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-[#111622] p-4 shadow-sm space-y-2.5">
+          <div className="rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-surface p-4 shadow-sm space-y-2.5">
             {!progress.isRunning ? (
               <button
                 type="button"
@@ -892,8 +892,8 @@ export const StressTestStudioPage: React.FC<StressTestStudioPageProps> = ({
                 onClick={handleStart}
                 className={`w-full py-3 px-4 rounded-xl text-white text-xs font-black uppercase tracking-wider flex items-center justify-center gap-2 transition shadow-md cursor-pointer transform hover:-translate-y-0.5 active:translate-y-0 disabled:opacity-50 disabled:cursor-not-allowed disabled:transform-none disabled:shadow-none ${
                   intensityTab === "load"
-                    ? "bg-orange-500 hover:bg-orange-600 shadow-orange-500/25 active:bg-orange-700"
-                    : "bg-rose-600 hover:bg-rose-700 shadow-rose-600/25 active:bg-rose-800"
+                    ? "bg-orange-500 hover:bg-orange-600  active:bg-orange-700"
+                    : "bg-rose-600 hover:bg-rose-700  active:bg-rose-800"
                 }`}
               >
                 <Play className="w-4 h-4 fill-white" />
@@ -909,7 +909,7 @@ export const StressTestStudioPage: React.FC<StressTestStudioPageProps> = ({
               <button
                 type="button"
                 onClick={handleStop}
-                className="w-full py-3 px-4 rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-xs font-black uppercase tracking-wider flex items-center justify-center gap-2 transition cursor-pointer border border-rose-500/30 shadow-md shadow-rose-600/20 animate-pulse active:bg-rose-800"
+                className="w-full py-3 px-4 rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-xs font-black uppercase tracking-wider flex items-center justify-center gap-2 transition cursor-pointer border border-rose-500/30 shadow-md  animate-pulse active:bg-rose-800"
               >
                 <Square className="w-4 h-4 fill-white text-white" />
                 <span>Batalkan Pengujian Sekarang</span>
@@ -935,7 +935,7 @@ export const StressTestStudioPage: React.FC<StressTestStudioPageProps> = ({
         <div className="lg:col-span-7 space-y-3.5">
           {/* Top Telemetry Cards Ribbon */}
           <div className="grid grid-cols-2 sm:grid-cols-4 gap-2.5">
-            <div className="p-3 rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-[#111622] shadow-xs">
+            <div className="p-3 rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-surface shadow-xs">
               <div className="text-[10px] uppercase font-bold text-slate-400 flex items-center justify-between">
                 <span>Pasien Aktif</span>
                 <Users className="w-3 h-3 text-orange-500" />
@@ -946,7 +946,7 @@ export const StressTestStudioPage: React.FC<StressTestStudioPageProps> = ({
               </div>
             </div>
 
-            <div className="p-3 rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-[#111622] shadow-xs">
+            <div className="p-3 rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-surface shadow-xs">
               <div className="text-[10px] uppercase font-bold text-slate-400 flex items-center justify-between">
                 <span>Throughput</span>
                 <TrendingUp className="w-3 h-3 text-blue-500" />
@@ -957,7 +957,7 @@ export const StressTestStudioPage: React.FC<StressTestStudioPageProps> = ({
               </div>
             </div>
 
-            <div className="p-3 rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-[#111622] shadow-xs">
+            <div className="p-3 rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-surface shadow-xs">
               <div className="text-[10px] uppercase font-bold text-slate-400 flex items-center justify-between">
                 <span>P95 Latensi</span>
                 <Clock className="w-3 h-3 text-amber-500" />
@@ -968,7 +968,7 @@ export const StressTestStudioPage: React.FC<StressTestStudioPageProps> = ({
               </div>
             </div>
 
-            <div className="p-3 rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-[#111622] shadow-xs">
+            <div className="p-3 rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-surface shadow-xs">
               <div className="text-[10px] uppercase font-bold text-slate-400 flex items-center justify-between">
                 <span>Tingkat Sukses</span>
                 <CheckCircle2 className="w-3 h-3 text-emerald-500" />
@@ -980,7 +980,7 @@ export const StressTestStudioPage: React.FC<StressTestStudioPageProps> = ({
           </div>
 
           {/* Tab Observabilitas */}
-          <div className="rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-[#111622] shadow-sm overflow-hidden flex flex-col">
+          <div className="rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-surface shadow-sm overflow-hidden flex flex-col">
             {/* Header Tabs Navigation */}
             <div className="px-4 py-2.5 bg-slate-50/70 dark:bg-slate-900/50 border-b border-slate-200 dark:border-slate-800 flex items-center justify-between">
               <div className="flex items-center gap-1">
@@ -1119,7 +1119,7 @@ export const StressTestStudioPage: React.FC<StressTestStudioPageProps> = ({
       </div>
 
       {/* ─── RIWAYAT PENGUJIAN: FIXED HEIGHT MAX-H-72 DENGAN INTERNAL SCROLL ─── */}
-      <div className="rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-[#111622] p-4 shadow-sm space-y-3">
+      <div className="rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-surface p-4 shadow-sm space-y-3">
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 border-b border-slate-100 dark:border-slate-800/80 pb-3">
           <div className="flex items-center gap-2">
             <Clock className="w-4 h-4 text-orange-500" />
@@ -1344,7 +1344,7 @@ export const StressTestStudioPage: React.FC<StressTestStudioPageProps> = ({
       {/* ─── MODAL RINCIAN TAHAP ALUR ─────────────────────────────────── */}
       {isFlowStepsModalOpen && (
         <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-950/70 backdrop-blur-xs animate-in fade-in duration-200">
-          <div className="relative w-full max-w-lg bg-white dark:bg-[#0B0F19] rounded-2xl border border-slate-200 dark:border-slate-800 p-5 shadow-2xl space-y-4">
+          <div className="relative w-full max-w-lg bg-white dark:bg-canvas rounded-2xl border border-slate-200 dark:border-slate-800 p-5 shadow-2xl space-y-4">
             <div className="flex items-center justify-between border-b border-slate-100 dark:border-slate-800 pb-3">
               <div className="flex items-center gap-2">
                 <div className="w-8 h-8 rounded-lg bg-orange-500/10 text-orange-500 flex items-center justify-center font-bold">

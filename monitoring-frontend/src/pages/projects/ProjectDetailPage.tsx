@@ -149,7 +149,7 @@ export const ProjectDetailPage: React.FC = () => {
         <div className="flex items-center gap-3">
           <Link
             to="/projects"
-            className="p-2 rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-[#111622] hover:bg-slate-50 dark:hover:bg-slate-800 transition text-slate-600 dark:text-slate-300 shadow-sm"
+            className="p-2 rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-surface hover:bg-slate-50 dark:hover:bg-slate-800 transition text-slate-600 dark:text-slate-300 shadow-sm"
             title="Kembali ke Daftar Projek"
           >
             <ArrowLeft className="w-4 h-4" />
@@ -201,7 +201,7 @@ export const ProjectDetailPage: React.FC = () => {
 
           <button
             onClick={() => setIsAddServerModalOpen(true)}
-            className="flex items-center gap-1.5 px-3 py-2 text-xs font-semibold rounded-lg bg-orange-600 hover:bg-orange-700 text-white shadow-sm shadow-orange-600/30 transition transform hover:-translate-y-0.5"
+            className="flex items-center gap-1.5 px-3 py-2 text-xs font-semibold rounded-lg bg-orange-600 hover:bg-orange-700 text-white shadow-sm  transition transform hover:-translate-y-0.5"
             title="Tambah atau daftarkan server baru ke projek ini"
           >
             <Plus className="w-3.5 h-3.5" />
@@ -235,7 +235,7 @@ export const ProjectDetailPage: React.FC = () => {
 
       {/* Aggregate Stats Cards */}
       <div className="grid grid-cols-2 lg:grid-cols-5 gap-3">
-        <div className="p-3.5 rounded-xl bg-white dark:bg-[#111622] border border-slate-200 dark:border-slate-800/80 shadow-sm">
+        <div className="p-3.5 rounded-xl bg-white dark:bg-surface border border-slate-200 dark:border-slate-800/80 shadow-sm">
           <div className="text-[11px] text-slate-400 font-medium flex items-center gap-1.5">
             <Server className="w-3.5 h-3.5 text-indigo-500" />
             <span>Total Server</span>
@@ -246,7 +246,7 @@ export const ProjectDetailPage: React.FC = () => {
           <div className="text-[10px] text-slate-400 mt-0.5">Dikelola dalam projek ini</div>
         </div>
 
-        <div className="p-3.5 rounded-xl bg-white dark:bg-[#111622] border border-slate-200 dark:border-slate-800/80 shadow-sm">
+        <div className="p-3.5 rounded-xl bg-white dark:bg-surface border border-slate-200 dark:border-slate-800/80 shadow-sm">
           <div className="text-[11px] text-slate-400 font-medium flex items-center gap-1.5">
             <Network className="w-3.5 h-3.5 text-amber-500" />
             <span>Service Status</span>
@@ -259,7 +259,7 @@ export const ProjectDetailPage: React.FC = () => {
           </div>
         </div>
 
-        <div className="p-3.5 rounded-xl bg-white dark:bg-[#111622] border border-slate-200 dark:border-slate-800/80 shadow-sm">
+        <div className="p-3.5 rounded-xl bg-white dark:bg-surface border border-slate-200 dark:border-slate-800/80 shadow-sm">
           <div className="text-[11px] text-slate-400 font-medium flex items-center gap-1.5">
             <Cpu className="w-3.5 h-3.5 text-blue-500" />
             <span>Rata-Rata CPU</span>
@@ -270,7 +270,7 @@ export const ProjectDetailPage: React.FC = () => {
           <div className="text-[10px] text-slate-400 mt-0.5">Beban semua host</div>
         </div>
 
-        <div className="p-3.5 rounded-xl bg-white dark:bg-[#111622] border border-slate-200 dark:border-slate-800/80 shadow-sm">
+        <div className="p-3.5 rounded-xl bg-white dark:bg-surface border border-slate-200 dark:border-slate-800/80 shadow-sm">
           <div className="text-[11px] text-slate-400 font-medium flex items-center gap-1.5">
             <Activity className="w-3.5 h-3.5 text-purple-500" />
             <span>Alokasi RAM</span>
@@ -284,7 +284,7 @@ export const ProjectDetailPage: React.FC = () => {
           </div>
         </div>
 
-        <div className="p-3.5 rounded-xl bg-white dark:bg-[#111622] border border-slate-200 dark:border-slate-800/80 shadow-sm col-span-2 lg:col-span-1">
+        <div className="p-3.5 rounded-xl bg-white dark:bg-surface border border-slate-200 dark:border-slate-800/80 shadow-sm col-span-2 lg:col-span-1">
           <div className="text-[11px] text-slate-400 font-medium flex items-center gap-1.5">
             <HardDrive className="w-3.5 h-3.5 text-rose-500" />
             <span>Alokasi Disk</span>
@@ -313,7 +313,7 @@ export const ProjectDetailPage: React.FC = () => {
           onClick={() => setActiveTab('hierarchy')}
           className={`flex items-center gap-2 px-4 py-2 rounded-xl text-xs font-bold transition ${
             activeTab === 'hierarchy'
-              ? 'bg-orange-600 text-white shadow-sm shadow-orange-600/20'
+              ? 'bg-orange-600 text-white shadow-sm '
               : 'text-slate-500 hover:text-slate-800 dark:hover:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800/60'
           }`}
         >
@@ -325,7 +325,7 @@ export const ProjectDetailPage: React.FC = () => {
           onClick={() => setActiveTab('alerts')}
           className={`flex items-center gap-2 px-4 py-2 rounded-xl text-xs font-bold transition ${
             activeTab === 'alerts'
-              ? 'bg-orange-600 text-white shadow-sm shadow-orange-600/20'
+              ? 'bg-orange-600 text-white shadow-sm '
               : 'text-slate-500 hover:text-slate-800 dark:hover:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800/60'
           }`}
         >
@@ -374,11 +374,11 @@ export const ProjectDetailPage: React.FC = () => {
         </div>
 
         {/* Tree Container */}
-        <div className="p-6 rounded-2xl bg-white dark:bg-[#111622] border border-slate-200 dark:border-slate-800/80 shadow-sm space-y-6">
+        <div className="p-6 rounded-2xl bg-white dark:bg-surface border border-slate-200 dark:border-slate-800/80 shadow-sm space-y-6">
           {/* Level 1: Root Project Node */}
           <div className="p-4 rounded-xl border border-orange-500/40 bg-orange-50/40 dark:bg-orange-500/10 flex items-center justify-between">
             <div className="flex items-center gap-3">
-              <div className="w-10 h-10 rounded-xl bg-orange-600 text-white flex items-center justify-center font-bold shadow-md shadow-orange-600/30">
+              <div className="w-10 h-10 rounded-xl bg-orange-600 text-white flex items-center justify-center font-bold shadow-md ">
                 <FolderKanban className="w-5 h-5" />
               </div>
               <div>
@@ -518,7 +518,7 @@ export const ProjectDetailPage: React.FC = () => {
                               {serverDbs.map((db) => (
                                 <div
                                   key={db.id}
-                                  className="p-2.5 rounded-lg bg-white dark:bg-[#111622] border border-slate-200 dark:border-slate-800 flex items-center justify-between text-xs"
+                                  className="p-2.5 rounded-lg bg-white dark:bg-surface border border-slate-200 dark:border-slate-800 flex items-center justify-between text-xs"
                                 >
                                   <div>
                                     <div className="font-semibold text-slate-800 dark:text-slate-200">{db.name}</div>
@@ -558,7 +558,7 @@ export const ProjectDetailPage: React.FC = () => {
                                   <Link
                                     key={svc.id}
                                     to={`/services/${svc.id}`}
-                                    className="p-3 rounded-lg bg-white dark:bg-[#111622] border border-slate-200 dark:border-slate-800 hover:border-orange-500/40 transition flex flex-col justify-between group/svc shadow-xs"
+                                    className="p-3 rounded-lg bg-white dark:bg-surface border border-slate-200 dark:border-slate-800 hover:border-orange-500/40 transition flex flex-col justify-between group/svc shadow-xs"
                                   >
                                     <div>
                                       <div className="flex items-center justify-between gap-2">
@@ -628,7 +628,7 @@ export const ProjectDetailPage: React.FC = () => {
       {/* Modal: Kelola Alokasi Server (+/-) */}
       {isAssignModalOpen && (
         <div className="fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-4">
-          <div className="bg-white dark:bg-[#111622] rounded-2xl border border-slate-200 dark:border-slate-800 shadow-xl max-w-lg w-full p-5 space-y-4 animate-in fade-in zoom-in-95 duration-200">
+          <div className="bg-white dark:bg-surface rounded-2xl border border-slate-200 dark:border-slate-800 shadow-xl max-w-lg w-full p-5 space-y-4 animate-in fade-in zoom-in-95 duration-200">
             <div className="flex items-center justify-between border-b border-slate-100 dark:border-slate-800 pb-3">
               <div>
                 <h3 className="text-sm font-bold text-slate-900 dark:text-white">Kelola Alokasi Server Projek</h3>
@@ -698,7 +698,7 @@ export const ProjectDetailPage: React.FC = () => {
       {/* Modal: Hapus Projek */}
       {isDeleteModalOpen && (
         <div className="fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-4">
-          <div className="bg-white dark:bg-[#111622] rounded-2xl border border-slate-200 dark:border-slate-800 shadow-xl max-w-md w-full p-6 space-y-4 animate-in fade-in zoom-in-95 duration-200">
+          <div className="bg-white dark:bg-surface rounded-2xl border border-slate-200 dark:border-slate-800 shadow-xl max-w-md w-full p-6 space-y-4 animate-in fade-in zoom-in-95 duration-200">
             <div className="flex items-center gap-3 text-rose-600">
               <div className="w-10 h-10 rounded-xl bg-rose-500/10 flex items-center justify-center">
                 <AlertTriangle className="w-6 h-6" />

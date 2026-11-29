@@ -39,7 +39,7 @@ export const ServiceLatencyTab: React.FC = () => {
     <div className="space-y-6">
       {/* Percentile Summary Grid */}
       <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
-        <div className="p-5 bg-white dark:bg-[#0e1424]/90 border border-slate-200 dark:border-slate-800/90 rounded-2xl shadow-sm dark:shadow-xl flex flex-col justify-between">
+        <div className="p-5 bg-white dark:bg-surface/90 border border-slate-200 dark:border-slate-800/90 rounded-2xl shadow-sm dark:shadow-xl flex flex-col justify-between">
           <div className="flex items-center gap-1.5 text-xs text-slate-500 dark:text-slate-400 font-mono">
             <Clock className="w-3.5 h-3.5 text-cyan-500" />
             <span>p50 Median</span>
@@ -50,7 +50,7 @@ export const ServiceLatencyTab: React.FC = () => {
           <span className="text-[10px] text-slate-400 mt-1 font-mono">50% of requests faster than this</span>
         </div>
 
-        <div className="p-5 bg-white dark:bg-[#0e1424]/90 border border-slate-200 dark:border-slate-800/90 rounded-2xl shadow-sm dark:shadow-xl flex flex-col justify-between">
+        <div className="p-5 bg-white dark:bg-surface/90 border border-slate-200 dark:border-slate-800/90 rounded-2xl shadow-sm dark:shadow-xl flex flex-col justify-between">
           <div className="flex items-center gap-1.5 text-xs text-slate-500 dark:text-slate-400 font-mono">
             <Clock className="w-3.5 h-3.5 text-emerald-500" />
             <span>p90 Latency</span>
@@ -61,7 +61,7 @@ export const ServiceLatencyTab: React.FC = () => {
           <span className="text-[10px] text-slate-400 mt-1 font-mono">90% of requests faster than this</span>
         </div>
 
-        <div className="p-5 bg-white dark:bg-[#0e1424]/90 border border-slate-200 dark:border-slate-800/90 rounded-2xl shadow-sm dark:shadow-xl flex flex-col justify-between">
+        <div className="p-5 bg-white dark:bg-surface/90 border border-slate-200 dark:border-slate-800/90 rounded-2xl shadow-sm dark:shadow-xl flex flex-col justify-between">
           <div className="flex items-center gap-1.5 text-xs text-slate-500 dark:text-slate-400 font-mono">
             <Clock className="w-3.5 h-3.5 text-amber-500" />
             <span>p95 Latency</span>
@@ -74,7 +74,7 @@ export const ServiceLatencyTab: React.FC = () => {
           <span className="text-[10px] text-slate-400 mt-1 font-mono">SLA Threshold: 50.0 ms</span>
         </div>
 
-        <div className="p-5 bg-white dark:bg-[#0e1424]/90 border border-slate-200 dark:border-slate-800/90 rounded-2xl shadow-sm dark:shadow-xl flex flex-col justify-between">
+        <div className="p-5 bg-white dark:bg-surface/90 border border-slate-200 dark:border-slate-800/90 rounded-2xl shadow-sm dark:shadow-xl flex flex-col justify-between">
           <div className="flex items-center gap-1.5 text-xs text-slate-500 dark:text-slate-400 font-mono">
             <Clock className="w-3.5 h-3.5 text-rose-500" />
             <span>p99 Tail</span>
@@ -89,7 +89,7 @@ export const ServiceLatencyTab: React.FC = () => {
       </div>
 
       {/* Latency Timeline Line Chart */}
-      <div className="bg-white dark:bg-[#0e1424]/90 border border-slate-200 dark:border-slate-800/90 rounded-2xl p-5 shadow-sm dark:shadow-xl">
+      <div className="bg-white dark:bg-surface/90 border border-slate-200 dark:border-slate-800/90 rounded-2xl p-5 shadow-sm dark:shadow-xl">
         <h3 className="text-sm font-bold text-slate-900 dark:text-white mb-1">
           Latency Percentiles Over Time (p50 / p90 / p95 / p99)
         </h3>
@@ -110,7 +110,7 @@ export const ServiceLatencyTab: React.FC = () => {
       </div>
 
       {/* Duration Histogram Bar Chart */}
-      <div className="bg-white dark:bg-[#0e1424]/90 border border-slate-200 dark:border-slate-800/90 rounded-2xl p-5 shadow-sm dark:shadow-xl">
+      <div className="bg-white dark:bg-surface/90 border border-slate-200 dark:border-slate-800/90 rounded-2xl p-5 shadow-sm dark:shadow-xl">
         <h3 className="text-sm font-bold text-slate-900 dark:text-white mb-1">
           Response Duration Distribution Histogram
         </h3>

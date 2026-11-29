@@ -21,7 +21,7 @@ export const DependencyGraph: React.FC<DependencyGraphProps> = ({
   const edges = data.edges;
 
   return (
-    <div className="bg-white dark:bg-[#0e1424]/90 border border-slate-200 dark:border-slate-800/90 rounded-2xl p-5 shadow-sm dark:shadow-xl">
+    <div className="bg-white dark:bg-surface/90 border border-slate-200 dark:border-slate-800/90 rounded-2xl p-5 shadow-sm dark:shadow-xl">
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-4">
         <div>
           <h3 className="text-sm font-bold text-slate-900 dark:text-white tracking-tight">

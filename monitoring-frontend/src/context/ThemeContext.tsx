@@ -10,15 +10,20 @@ interface ThemeContextType {
 
 const ThemeContext = createContext<ThemeContextType | undefined>(undefined);
 
+// New key on purpose: the old `observe_theme` key auto-saved 'dark' for every
+// visitor, so reusing it would keep everyone on dark after the light redesign.
+// Keep in sync with the inline script in index.html.
+export const THEME_STORAGE_KEY = 'inaai_theme';
+
 export const ThemeProvider: React.FC<{ children: ReactNode }> = ({ children }) => {
   const [theme, setThemeState] = useState<Theme>(() => {
     try {
-      const saved = localStorage.getItem('observe_theme') as Theme;
+      const saved = localStorage.getItem(THEME_STORAGE_KEY) as Theme;
       if (saved === 'dark' || saved === 'light') return saved;
     } catch {
       // ignore
     }
-    return 'dark'; // Default dark theme
+    return 'light';
   });
 
   useEffect(() => {
@@ -31,7 +36,7 @@ export const ThemeProvider: React.FC<{ children: ReactNode }> = ({ children }) =
       root.classList.add('light');
     }
     try {
-      localStorage.setItem('observe_theme', theme);
+      localStorage.setItem(THEME_STORAGE_KEY, theme);
     } catch {
       // ignore
     }
