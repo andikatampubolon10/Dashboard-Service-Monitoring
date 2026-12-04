@@ -1,4 +1,5 @@
 import React, { useState, useMemo } from 'react';
+import { NO_DATA } from '../../utils/formatters';
 import { useParams, Link, useNavigate } from 'react-router-dom';
 import { useServerDetail } from '../../hooks/useServers';
 import { useServices } from '../../hooks/useServices';
@@ -120,7 +121,7 @@ export const ServerDetailPage: React.FC = () => {
   // 1. Calculate System Resources (CPU, Memory, Disk, Uptime, Extended Telemetry)
   const sys = server?.system;
   const cpuPct = sys?.cpu?.usagePercent ?? server?.cpuUsagePercent ?? 0;
-  const cpuCores = sys?.cpu?.cores ?? 2;
+  const cpuCores = sys?.cpu?.cores ?? null;
 
   const memUsedMb = sys?.memory?.usedMb ?? ((server?.memoryUsedBytes ?? 0) / (1024 * 1024));
   const memTotalMb = sys?.memory?.totalMb ?? ((server?.memoryTotalBytes ?? 0) / (1024 * 1024));
@@ -144,7 +145,7 @@ export const ServerDetailPage: React.FC = () => {
   const memCachedMb = sys?.memory?.cachedMb ?? 0;
   const memBuffersMb = sys?.memory?.buffersMb ?? 0;
 
-  const uptimeFormatted = sys?.uptime?.formatted || server?.uptime || '4h';
+  const uptimeFormatted = sys?.uptime?.formatted || server?.uptime || NO_DATA;
 
   // 2. Extract and format Databases (Only real detected/configured databases, no fake fallbacks)
   const databasesList = (server?.databases && Array.isArray(server.databases))
@@ -165,9 +166,9 @@ export const ServerDetailPage: React.FC = () => {
           stack: svc.stack || foundInAll?.stack || 'nodejs',
           description: svc.description || foundInAll?.description || '',
           status: svc.status as 'UP' | 'DOWN',
-          reqPerSecond: svc.reqPerSecond ?? foundInAll?.throughputRps ?? 0,
-          errorRatePercent: svc.errorRatePercent ?? foundInAll?.errorRatePercent ?? 0,
-          p99LatencyMs: svc.p99LatencyMs ?? foundInAll?.latencyP99Ms ?? 0,
+          reqPerSecond: svc.reqPerSecond ?? foundInAll?.throughputRps ?? null,
+          errorRatePercent: svc.errorRatePercent ?? foundInAll?.errorRatePercent ?? null,
+          p99LatencyMs: svc.p99LatencyMs ?? foundInAll?.latencyP99Ms ?? null,
           version: foundInAll?.version || 'v1.0.0',
         };
       });
@@ -184,9 +185,9 @@ export const ServerDetailPage: React.FC = () => {
         stack: found?.stack || 'nodejs',
         description: found?.description || 'Microservice container',
         status: (isUp ? 'UP' : 'DOWN') as 'UP' | 'DOWN',
-        reqPerSecond: found?.throughputRps ?? 0,
-        errorRatePercent: found?.errorRatePercent ?? 0,
-        p99LatencyMs: found?.latencyP99Ms ?? 0,
+        reqPerSecond: found?.throughputRps ?? null,
+        errorRatePercent: found?.errorRatePercent ?? null,
+        p99LatencyMs: found?.latencyP99Ms ?? null,
         version: found?.version || 'v1.0.0',
       };
     });
@@ -243,20 +244,8 @@ export const ServerDetailPage: React.FC = () => {
       });
     }
 
-    // Default curve if history is empty
-    return Array.from({ length: 12 }, (_, i) => {
-      const hh = String(i * 2).padStart(2, '0');
-      let baseVal = cpuPct;
-      if (chartMetric === 'memory') baseVal = memPct;
-      else if (chartMetric === 'load') baseVal = load1;
-      else if (chartMetric === 'network') baseVal = netRxKb;
-      else if (chartMetric === 'disk') baseVal = diskWriteMb;
-
-      return {
-        timestamp: `${hh}:00`,
-        value: baseVal,
-      };
-    });
+    // No history yet: render an empty chart instead of a flat line made from the current value.
+    return [];
   }, [dbMetricsHistory, chartMetric, cpuPct, memPct, load1, netRxKb, diskWriteMb]);
 
   const currentMetricVal = useMemo(() => {
@@ -304,30 +293,15 @@ export const ServerDetailPage: React.FC = () => {
     if (server?.uptimeHistory && server.uptimeHistory.length > 0) {
       return server.uptimeHistory;
     }
-    const count = uptimeRangeConfig.points;
-    const isUp = server?.status === 'healthy' || server?.probeResult?.open !== false;
-    return Array.from({ length: count }, (_, i) => {
-      const timeBack = (count - 1 - i) * (uptimeRangeConfig.rangeSec / count) * 1000;
-      const d = new Date(Date.now() - timeBack);
-      const hh = String(d.getHours()).padStart(2, '0');
-      const mm = String(d.getMinutes()).padStart(2, '0');
-      return {
-        timestamp: d.toISOString(),
-        time: `${hh}:${mm}`,
-        displayTime: `${hh}:${mm}`,
-        status: isUp ? 'UP' : 'DOWN',
-        value: isUp ? 1 : 0,
-        latencyMs: isUp ? (server?.probeResult?.latencyMs || 25) : null,
-        details: isUp ? 'Host reachable (Port UP)' : 'Host unreachable (Port DOWN)',
-      };
-    });
+    // No recorded probes for this range: show nothing rather than repeat the current status.
+    return [];
   }, [uptimeHistoryRemote, server, uptimeRangeConfig]);
 
   const uptimeKpis = useMemo(() => {
     if (!uptimePoints.length) {
       return {
         currentStatus: (server?.status === 'critical' ? 'DOWN' : 'UP') as 'UP' | 'DOWN',
-        slaPercent: '100.00',
+        slaPercent: NO_DATA,
         downCount: 0,
         totalPoints: 0,
         upPoints: 0,
@@ -481,7 +455,7 @@ export const ServerDetailPage: React.FC = () => {
             </div>
 
             <p className="text-xs text-slate-500 dark:text-slate-400 mt-1 font-mono">
-              {server.os || 'Ubuntu 22.04 LTS (Docker Engine Host)'} &bull; host: <strong className="font-normal text-slate-800 dark:text-cyan-400">{server.host || server.ip || 'localhost'}</strong> &bull; Region: {server.region || 'jakarta-idc'}
+              {server.os ? <>{server.os} &bull; </> : null}host: <strong className="font-normal text-slate-800 dark:text-cyan-400">{server.host || server.ip || NO_DATA}</strong>{server.region ? <> &bull; Region: {server.region}</> : null}
             </p>
           </div>
 
@@ -533,6 +507,7 @@ export const ServerDetailPage: React.FC = () => {
           </>
         ) : (
           <>
+            {sys ? (<>
             {/* 1. CPU Card */}
             <div className="bg-white dark:bg-surface/90 border border-slate-200 dark:border-slate-800/90 rounded-2xl p-5 shadow-sm dark:shadow-xl flex flex-col justify-between">
               <div className="flex items-center justify-between">
@@ -546,7 +521,7 @@ export const ServerDetailPage: React.FC = () => {
                   {cpuPct.toFixed(1)}<span className="text-lg font-normal text-slate-400">%</span>
                 </div>
                 <div className="text-xs text-slate-400 font-mono mt-0.5">
-                  {cpuCores} Cores Physical/VCPU
+                  {cpuCores != null ? `${cpuCores} Cores Physical/VCPU` : 'Jumlah core tidak diketahui'}
                 </div>
                 <div className="w-full bg-slate-100 dark:bg-slate-800 h-1.5 rounded-full mt-3 overflow-hidden">
                   <div
@@ -635,7 +610,7 @@ export const ServerDetailPage: React.FC = () => {
                   <span>15m: <strong className="text-slate-800 dark:text-slate-200">{load15.toFixed(2)}</strong></span>
                 </div>
                 <div className="text-[11px] font-mono mt-3 text-slate-400">
-                  {load1 > cpuCores ? (
+                  {cpuCores != null && load1 > cpuCores ? (
                     <span className="text-amber-700 dark:text-amber-300 font-semibold">Beban melebihi jumlah core</span>
                   ) : (
                     <span className="text-muted">Beban di bawah jumlah core</span>
@@ -696,6 +671,17 @@ export const ServerDetailPage: React.FC = () => {
                 </div>
               </div>
             </div>
+
+            </>) : (
+              <div className="col-span-full rounded-2xl border border-dashed border-slate-300 dark:border-slate-700 bg-white dark:bg-surface/90 p-5 text-sm text-slate-600 dark:text-slate-400">
+                <p className="font-semibold text-slate-900 dark:text-white">Metrik host belum tersedia</p>
+                <p className="mt-1">
+                  node_exporter di {server?.host || 'server ini'} tidak terjangkau, sehingga CPU, memori, disk, load,
+                  jaringan, dan uptime host tidak bisa diukur. Pastikan node_exporter berjalan di port 9100 atau buka
+                  SSH tunnel dari halaman ini.
+                </p>
+              </div>
+            )}
 
             {/* 8. DATABASES Card */}
             <div className="bg-white dark:bg-surface/90 border border-slate-200 dark:border-slate-800/90 rounded-2xl p-5 shadow-sm dark:shadow-xl flex flex-col justify-between">
@@ -906,10 +892,18 @@ export const ServerDetailPage: React.FC = () => {
               Uptime SLA ({uptimeRangeConfig.label})
             </span>
             <div className="text-lg font-bold text-slate-900 dark:text-white mt-1 flex items-center gap-1.5">
-              <span>{uptimeKpis.slaPercent}%</span>
-              <span className="text-[10px] px-1.5 py-0.5 rounded bg-emerald-500/10 text-emerald-500 dark:text-emerald-400 font-semibold">
-                Online
-              </span>
+              <span>{uptimeKpis.slaPercent === NO_DATA ? NO_DATA : `${uptimeKpis.slaPercent}%`}</span>
+              {uptimeKpis.totalPoints > 0 && (
+                <span
+                  className={`text-[10px] px-1.5 py-0.5 rounded font-semibold ${
+                    uptimeKpis.currentStatus === 'UP'
+                      ? 'bg-emerald-500/10 text-emerald-500 dark:text-emerald-400'
+                      : 'bg-rose-500/10 text-rose-500 dark:text-rose-400'
+                  }`}
+                >
+                  {uptimeKpis.currentStatus === 'UP' ? 'Online' : 'Offline'}
+                </span>
+              )}
             </div>
             <div className="text-[11px] text-slate-500 dark:text-slate-400 mt-0.5">
               {uptimeKpis.upPoints} dari {uptimeKpis.totalPoints} titik aktif
@@ -1512,9 +1506,9 @@ export const ServerDetailPage: React.FC = () => {
             fullHostedServices.map((svc) => {
               const isUp = svc.status === 'UP';
               const isGo = (svc.stack || '').toLowerCase().includes('go');
-              const rps = svc.reqPerSecond != null ? `${svc.reqPerSecond} req/s` : '0 req/s';
-              const lat = svc.p99LatencyMs != null ? `p99 ${svc.p99LatencyMs}ms` : 'p99 0ms';
-              const err = svc.errorRatePercent != null ? `${svc.errorRatePercent}% err` : '0% err';
+              const rps = svc.reqPerSecond != null ? `${svc.reqPerSecond} req/s` : `${NO_DATA} req/s`;
+              const lat = svc.p99LatencyMs != null ? `p99 ${svc.p99LatencyMs}ms` : `p99 ${NO_DATA}`;
+              const err = svc.errorRatePercent != null ? `${svc.errorRatePercent}% err` : `${NO_DATA} err`;
 
               return (
                 <div

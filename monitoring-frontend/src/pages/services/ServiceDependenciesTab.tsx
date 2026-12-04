@@ -18,10 +18,11 @@ export const ServiceDependenciesTab: React.FC = () => {
       <div className="flex items-center justify-between">
         <div>
           <h2 className="text-base font-bold text-slate-900 dark:text-white">
-            Upstream & Downstream Dependencies for {id}
+            Dependensi database
           </h2>
           <p className="text-xs text-slate-500 dark:text-slate-400">
-            Interactive visual graph of all connected microservices, external APIs, and database stores
+            Database yang terdaftar untuk service ini beserta hasil pemeriksaan TCP terakhir. Panggilan antar-service
+            belum dilacak, jadi tidak digambarkan.
           </p>
         </div>
       </div>

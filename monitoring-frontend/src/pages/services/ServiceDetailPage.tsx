@@ -2,7 +2,7 @@ import React from 'react';
 import { useParams, NavLink, Outlet, Link, Navigate, useNavigate } from 'react-router-dom';
 import { useServiceDetail, useServices } from '../../hooks/useServices';
 import { ErrorState } from '../../components/common/ErrorState';
-import { formatNumber, formatRps } from '../../utils/formatters';
+import { formatNumber, formatRps, formatLatency, formatPercent, NO_DATA } from '../../utils/formatters';
 import { AlertTriangle } from 'lucide-react';
 
 export const ServiceDetailPage: React.FC = () => {
@@ -61,15 +61,16 @@ export const ServiceDetailPage: React.FC = () => {
   const isGo = activeService.stack === 'go';
 
   // Metrics directly from backend
-  const requestsCount = activeService.reqTotal ?? (activeService.metrics?.throughput?.reqTotal ?? 0);
-  const rps = activeService.throughputRps ?? (activeService.metrics?.throughput?.reqPerSecond ?? 0);
-  const p50 = Math.round(activeService.latencyP50Ms ?? (activeService.metrics?.latency?.p50Ms ?? 0));
-  const p95 = Math.round(activeService.latencyP95Ms ?? (activeService.metrics?.latency?.p95Ms ?? 0));
-  const p99 = Math.round(activeService.latencyP99Ms ?? (activeService.metrics?.latency?.p99Ms ?? 0));
-  const errorRate = activeService.errorRatePercent ?? (activeService.metrics?.errorRate?.percent ?? 0);
-  const errorCount = activeService.errorCount ?? 0;
-  const memoryRss = activeService.memoryRssMb ?? (activeService.metrics?.memory?.rssMb ?? 0);
-  const cpuPercent = activeService.cpuPercent ?? (activeService.metrics?.cpu?.usagePercent ?? 0);
+  // null = not measured (service DOWN or metric absent); formatters render it as —
+  const requestsCount = activeService.reqTotal ?? null;
+  const rps = activeService.throughputRps ?? null;
+  const p50 = activeService.latencyP50Ms ?? null;
+  const p95 = activeService.latencyP95Ms ?? null;
+  const p99 = activeService.latencyP99Ms ?? null;
+  const errorRate = activeService.errorRatePercent ?? null;
+  const errorCount = activeService.errorCount ?? null;
+  const memoryRss = activeService.memoryRssMb ?? null;
+  const cpuPercent = activeService.cpuPercent ?? null;
 
   const tabs: { to: string; label: string; end: boolean; badge?: string }[] = [
     { to: `/services/${id}`, label: 'Overview', end: true },
@@ -243,7 +244,7 @@ export const ServiceDetailPage: React.FC = () => {
               {formatNumber(errorCount)}
             </div>
             <div className="text-xs text-rose-500/80 font-mono mt-0.5 font-bold">
-              {errorRate}%
+              {formatPercent(errorRate)}
             </div>
           </div>
           <div className="text-[10px] text-slate-400 font-mono mt-1">
@@ -257,10 +258,10 @@ export const ServiceDetailPage: React.FC = () => {
             P99 LATENCY
           </span>
           <div className="text-2xl sm:text-3xl font-bold text-slate-900 dark:text-white font-mono mt-3 tracking-tight">
-            {p99}ms
+            {formatLatency(p99)}
           </div>
           <div className="text-[10px] text-slate-400 font-mono mt-1">
-            p50: {p50}ms &bull; p95: {p95}ms
+            p50: {formatLatency(p50)} &bull; p95: {formatLatency(p95)}
           </div>
         </div>
 
@@ -270,10 +271,10 @@ export const ServiceDetailPage: React.FC = () => {
             MEMORY (RSS)
           </span>
           <div className="text-2xl sm:text-3xl font-bold text-cyan-600 dark:text-cyan-400 font-mono mt-3 tracking-tight">
-            {memoryRss} MB
+            {memoryRss != null ? `${memoryRss} MB` : NO_DATA}
           </div>
           <div className="text-[10px] text-slate-500 dark:text-slate-400 font-mono mt-1">
-            CPU: {cpuPercent}%
+            CPU: {formatPercent(cpuPercent, 1)}
           </div>
         </div>
       </div>

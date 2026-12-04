@@ -1,23 +1,20 @@
-import React, { useState } from 'react';
+import React from 'react';
 import { useParams } from 'react-router-dom';
 import { useServiceErrors } from '../../hooks/useServiceErrors';
 import { DataTable, ColumnDef } from '../../components/tables/DataTable';
-import { ErrorDetail } from '../../components/monitoring/ErrorDetail';
 import { ServiceError } from '../../types';
-import { formatRelativeTime } from '../../utils/dateUtils';
-import { AlertOctagon, ArrowRight } from 'lucide-react';
+import { AlertOctagon } from 'lucide-react';
 
 export const ServiceErrorsTab: React.FC = () => {
   const { id = 'live-consult-service' } = useParams<{ id: string }>();
   const { data: errors = [], isLoading } = useServiceErrors(id);
-  const [selectedError, setSelectedError] = useState<ServiceError | null>(null);
 
   const totalErrors = errors.reduce((acc, curr) => acc + curr.occurrences, 0);
 
   const columns: ColumnDef<ServiceError>[] = [
     {
       key: 'type',
-      header: 'EXCEPTION TYPE & MESSAGE',
+      header: 'STATUS & ENDPOINT',
       sortable: true,
       render: (row) => (
         <div>
@@ -33,7 +30,7 @@ export const ServiceErrorsTab: React.FC = () => {
     },
     {
       key: 'affectedEndpoint',
-      header: 'AFFECTED ENDPOINT',
+      header: 'PATH',
       sortable: true,
       render: (row) => (
         <span className="font-mono text-slate-700 dark:text-slate-300 text-xs font-medium">
@@ -43,57 +40,12 @@ export const ServiceErrorsTab: React.FC = () => {
     },
     {
       key: 'occurrences',
-      header: 'OCCURRENCES',
+      header: 'JUMLAH (SEJAK SERVICE START)',
       sortable: true,
       render: (row) => (
         <span className="font-mono font-bold text-xs text-rose-600 dark:text-rose-400">
-          {row.occurrences.toLocaleString()} events
+          {row.occurrences.toLocaleString('id-ID')}
         </span>
-      ),
-    },
-    {
-      key: 'lastSeen',
-      header: 'LAST SEEN',
-      sortable: true,
-      render: (row) => (
-        <span className="text-slate-500 dark:text-slate-400 text-xs">
-          {formatRelativeTime(row.lastSeen)}
-        </span>
-      ),
-    },
-    {
-      key: 'status',
-      header: 'STATUS',
-      sortable: true,
-      render: (row) => (
-        <span
-          className={`px-2 py-0.5 rounded text-[10px] font-semibold uppercase ${
-            row.status === 'active'
-              ? 'bg-rose-100 dark:bg-rose-500/20 text-rose-700 dark:text-rose-400 border border-rose-200 dark:border-rose-500/30'
-              : row.status === 'acknowledged'
-              ? 'bg-amber-100 dark:bg-amber-500/20 text-amber-700 dark:text-amber-400 border border-amber-200 dark:border-amber-500/30'
-              : 'bg-emerald-100 dark:bg-emerald-500/20 text-emerald-700 dark:text-emerald-400 border border-emerald-200 dark:border-emerald-500/30'
-          }`}
-        >
-          {row.status}
-        </span>
-      ),
-    },
-    {
-      key: 'actions',
-      header: 'ACTION',
-      align: 'right',
-      render: (row) => (
-        <button
-          onClick={(e) => {
-            e.stopPropagation();
-            setSelectedError(row);
-          }}
-          className="inline-flex items-center gap-1 text-xs text-cyan-600 dark:text-cyan-400 font-semibold hover:underline"
-        >
-          <span>Inspect Stack</span>
-          <ArrowRight className="w-3.5 h-3.5" />
-        </button>
       ),
     },
   ];
@@ -103,10 +55,12 @@ export const ServiceErrorsTab: React.FC = () => {
       <div className="flex items-center justify-between">
         <div>
           <h2 className="text-base font-bold text-slate-900 dark:text-white">
-            Error Tracking & Exception Analyzer for {id}
+            Endpoint dengan respons galat
           </h2>
           <p className="text-xs text-slate-500 dark:text-slate-400">
-            Total of <strong className="text-rose-600 dark:text-rose-400 font-mono">{totalErrors.toLocaleString()} occurrences</strong> recorded in current time window
+            <strong className="text-rose-600 dark:text-rose-400 font-mono">{totalErrors.toLocaleString('id-ID')}</strong>{' '}
+            respons 4xx/5xx sejak service terakhir dijalankan, dari counter Prometheus per endpoint. Exception dan
+            stack trace tidak tersedia dari /metrics.
           </p>
         </div>
       </div>
@@ -115,15 +69,8 @@ export const ServiceErrorsTab: React.FC = () => {
         data={errors as unknown as Record<string, unknown>[]}
         columns={columns as unknown as ColumnDef<Record<string, unknown>>[]}
         isLoading={isLoading}
-        onRowClick={(row) => setSelectedError(row as unknown as ServiceError)}
-        searchPlaceholder="Filter exceptions by name, message, endpoint..."
+        searchPlaceholder="Cari status atau endpoint..."
         pageSize={10}
-      />
-
-      <ErrorDetail
-        error={selectedError}
-        isOpen={Boolean(selectedError)}
-        onClose={() => setSelectedError(null)}
       />
     </div>
   );

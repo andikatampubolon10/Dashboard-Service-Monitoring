@@ -98,9 +98,38 @@ async function executeSql(sqlWithQuestionMarks, params = []) {
   return query(pgSql, params);
 }
 
+/**
+ * Insert a row, or update it when the key already exists, on either database.
+ * PostgreSQL: INSERT ... ON CONFLICT (key) DO UPDATE SET col = EXCLUDED.col
+ * MySQL:      INSERT ... ON DUPLICATE KEY UPDATE col = VALUES(col)
+ *
+ * @param {string} table
+ * @param {Record<string, any>} row  column -> value (columns must be trusted identifiers)
+ * @param {object} [opts]
+ * @param {string} [opts.key='id']          conflict column
+ * @param {string[]} [opts.nowColumns]      columns set to NOW() instead of a parameter
+ * @param {string[]} [opts.insertOnly]      columns written on insert but kept on update (e.g. created_at)
+ */
+async function upsert(table, row, { key = 'id', nowColumns = ['created_at', 'updated_at'], insertOnly = ['created_at'] } = {}) {
+  const valueCols = Object.keys(row);
+  const cols = [...valueCols, ...nowColumns];
+  const placeholders = [...valueCols.map(() => '?'), ...nowColumns.map(() => 'NOW()')];
+  const updatable = cols.filter((c) => c !== key && !insertOnly.includes(c));
+  const set = updatable
+    .map((c) => {
+      if (nowColumns.includes(c)) return `${c} = NOW()`;
+      return dbType === 'mysql' ? `${c} = VALUES(${c})` : `${c} = EXCLUDED.${c}`;
+    })
+    .join(', ');
+  const conflict = dbType === 'mysql' ? 'ON DUPLICATE KEY UPDATE' : `ON CONFLICT (${key}) DO UPDATE SET`;
+  const sql = `INSERT INTO ${table} (${cols.join(', ')}) VALUES (${placeholders.join(', ')}) ${conflict} ${set}`;
+  return executeSql(sql, valueCols.map((c) => row[c]));
+}
+
 module.exports = {
   query,
   executeSql,
+  upsert,
   pool,
   dbType,
 };

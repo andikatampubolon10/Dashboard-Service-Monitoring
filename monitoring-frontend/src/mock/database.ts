@@ -49,13 +49,13 @@ class MockDatabase {
       filteredServices = filteredServices.filter((s) => s.id === filter.serviceId);
     }
 
-    const baselineTotalErrors = filteredServices.reduce((sum, s) => sum + s.errorCount, 0);
+    const baselineTotalErrors = filteredServices.reduce((sum, s) => sum + (s.errorCount ?? 0), 0);
     const scaledTotalErrors = Math.max(1, Math.round(baselineTotalErrors * Math.sqrt(scaleFactor)));
 
     const baselineTotalRequests = Math.round(1_248_500 * (filteredServices.length / 8));
     const scaledTotalRequests = Math.max(100, Math.round(baselineTotalRequests * scaleFactor));
 
-    const avgRps = filteredServices.reduce((sum, s) => sum + s.throughputRps, 0);
+    const avgRps = filteredServices.reduce((sum, s) => sum + (s.throughputRps ?? 0), 0);
     const avgErrorRate = (scaledTotalErrors / scaledTotalRequests) * 100;
 
     const healthyCount = filteredServices.filter((s) => s.status === 'healthy').length;
@@ -214,9 +214,9 @@ class MockDatabase {
     granularity?: 'hourly' | 'daily' | '30d'
   ): RequestTimeSeriesPoint[] {
     const service = serviceId && serviceId !== 'all' ? this.getServiceById(serviceId) : null;
-    const baseRps = service ? service.throughputRps : 380; // aggregate RPS if all
-    const baseErrorRate = service ? service.errorRatePercent : 0.45;
-    const avgLatency = service ? service.latencyP50Ms : 18;
+    const baseRps = service ? (service.throughputRps ?? 0) : 380; // aggregate RPS if all
+    const baseErrorRate = service ? (service.errorRatePercent ?? 0) : 0.45;
+    const avgLatency = service ? (service.latencyP50Ms ?? 0) : 18;
 
     const selectedGranularity = granularity || (filter.timeRange === '7d' ? 'daily' : 'hourly');
 
@@ -345,10 +345,10 @@ class MockDatabase {
   // Latency Series for a specific service
   public getServiceLatency(serviceId: string, filter: GlobalFilterState): LatencyMetricSeries[] {
     const service = this.getServiceById(serviceId);
-    const p50Base = service ? service.latencyP50Ms : 18;
-    const p95Base = service ? service.latencyP95Ms : 42;
-    const p99Base = service ? service.latencyP99Ms : 110;
-    const rpsBase = service ? service.throughputRps : 40;
+    const p50Base = service ? (service.latencyP50Ms ?? 0) : 18;
+    const p95Base = service ? (service.latencyP95Ms ?? 0) : 42;
+    const p99Base = service ? (service.latencyP99Ms ?? 0) : 110;
+    const rpsBase = service ? (service.throughputRps ?? 0) : 40;
 
     const minutes = getTimeWindowMinutes(filter.timeRange);
     const pointsCount = 20;
@@ -423,7 +423,7 @@ class MockDatabase {
   // Endpoints & Accessed Routes
   public getServiceEndpoints(serviceId: string): ServiceEndpoint[] {
     const service = this.getServiceById(serviceId);
-    const baseLatency = service ? service.latencyP50Ms : 25;
+    const baseLatency = service ? (service.latencyP50Ms ?? 0) : 25;
     return [
       { method: 'GET', path: `/api/v1/${serviceId}/health`, status: 200, count: 1240, avgLatencyMs: 4 },
       { method: 'GET', path: `/api/v1/${serviceId}/status`, status: 200, count: 850, avgLatencyMs: Math.round(baseLatency * 0.8) },
@@ -437,12 +437,12 @@ class MockDatabase {
   // Preformatted Chart Data
   public getServiceCharts(serviceId: string, _rangeSec = 3600, points = 30): ServiceChartData {
     const service = this.getServiceById(serviceId);
-    const p50Base = service ? service.latencyP50Ms : 20;
-    const p90Base = service ? service.latencyP90Ms : 45;
-    const p95Base = service ? service.latencyP95Ms : 65;
-    const p99Base = service ? service.latencyP99Ms : 120;
-    const rpsBase = service ? service.throughputRps : 35;
-    const errRateBase = service ? service.errorRatePercent : 0.5;
+    const p50Base = service ? (service.latencyP50Ms ?? 0) : 20;
+    const p90Base = service ? (service.latencyP90Ms ?? 0) : 45;
+    const p95Base = service ? (service.latencyP95Ms ?? 0) : 65;
+    const p99Base = service ? (service.latencyP99Ms ?? 0) : 120;
+    const rpsBase = service ? (service.throughputRps ?? 0) : 35;
+    const errRateBase = service ? (service.errorRatePercent ?? 0) : 0.5;
 
     const labels: string[] = [];
     const p50: number[] = [];

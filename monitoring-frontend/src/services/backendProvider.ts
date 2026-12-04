@@ -25,7 +25,7 @@ import {
   UpdateServerPayload,
   ServerUptimePoint,
 } from '../types';
-import { mockDb } from '../mock/database';
+import { hasValue } from '../utils/formatters';
 
 const API_BASE_URL =
   import.meta.env.VITE_MONITORING_API_URL !== undefined
@@ -64,6 +64,58 @@ function mapCategory(id: string): Service['category'] {
       return 'core';
   }
 }
+
+/* eslint-disable @typescript-eslint/no-explicit-any */
+/**
+ * Map a server object from the backend to the UI model.
+ * Resource figures come only from node_exporter (`system`); when it is unreachable they
+ * stay null and the UI shows "—" instead of a made-up value.
+ */
+function mapBackendServer(s: any): Server {
+  const status: Server['status'] = s.status === 'Healthy' ? 'healthy' : s.status === 'Critical' ? 'critical' : 'degraded';
+  const sys = s.system || null;
+  const MB = 1024 * 1024;
+  const GB = MB * 1024;
+  const scale = (v: unknown, unit: number) => (hasValue(v as number) ? (v as number) * unit : null);
+  const services: Array<{ id: string }> = Array.isArray(s.services) ? s.services : [];
+  return {
+    id: s.id,
+    name: s.displayName || s.name,
+    displayName: s.displayName || s.name,
+    ip: s.host || '',
+    host: s.host || '',
+    port: s.port,
+    isCustom: s.isCustom,
+    probeResult: s.probeResult,
+    description: s.description || '',
+    isLocal: s.isLocal ?? false,
+    env: s.env || 'PRODUCTION',
+    status,
+    os: s.os || s.spec?.os || null,
+    region: s.region || '',
+    uptime: sys?.uptime?.formatted ?? null,
+    cpuUsagePercent: hasValue(sys?.cpu?.usagePercent) ? Math.round(sys.cpu.usagePercent) : null,
+    memoryUsedBytes: scale(sys?.memory?.usedMb, MB),
+    memoryTotalBytes: scale(sys?.memory?.totalMb, MB),
+    diskUsedBytes: scale(sys?.disk?.usedGb, GB),
+    diskTotalBytes: scale(sys?.disk?.totalGb, GB),
+    networkInBytesPerSec: hasValue(sys?.network?.rxBytesSec) ? sys.network.rxBytesSec : null,
+    networkOutBytesPerSec: hasValue(sys?.network?.txBytesSec) ? sys.network.txBytesSec : null,
+    hostedServices: services.length ? services.map((svc) => svc.id) : (Array.isArray(s.serviceIds) ? s.serviceIds : []),
+    maxCapacity: Math.max(services.length || 3, 3),
+    servicesData: services,
+    databases: s.databases || [],
+    upServices: s.upServices ?? 0,
+    totalServices: s.totalServices ?? services.length,
+    upDatabases: s.upDatabases ?? 0,
+    totalDatabases: s.totalDatabases ?? 0,
+    system: s.system,
+    colocation: s.colocation,
+    tier: 'standard',
+    complianceStatus: 'compliant',
+  } as Server;
+}
+/* eslint-enable @typescript-eslint/no-explicit-any */
 
 export class BackendMonitoringProvider implements IMonitoringProvider {
   private baseUrl: string;
@@ -131,52 +183,41 @@ export class BackendMonitoringProvider implements IMonitoringProvider {
       const ov = data.overview;
       const services = data.services || [];
 
-      const totalRps = services.reduce((sum, s) => sum + (s.reqPerSecond || 0), 0);
-      const total5xx = services.reduce((sum, s) => sum + (s.total5xx || 0), 0);
-      const total4xx = services.reduce((sum, s) => sum + (s.total4xx || 0), 0);
-      const maxP99 = services.reduce((max, s) => Math.max(max, s.latencyP99Ms || 0), 0);
-      const avgLatency =
-        services.length > 0
-          ? Math.round(services.reduce((sum, s) => sum + (s.latencyAvgMs || 0), 0) / services.length)
+      // Only services whose last scrape succeeded carry measured values.
+      const live = services.filter((s) => s.status === 'UP');
+      const totalRps = live.reduce((sum, s) => sum + (s.reqPerSecond || 0), 0);
+      const total5xx = live.reduce((sum, s) => sum + (s.total5xx || 0), 0);
+      const total4xx = live.reduce((sum, s) => sum + (s.total4xx || 0), 0);
+      // Fleet error rate = each service's 5xx rate weighted by its traffic.
+      const errorRatePercent =
+        totalRps > 0
+          ? Math.round((live.reduce((sum, s) => sum + (s.errorRatePercent || 0) * (s.reqPerSecond || 0), 0) / totalRps) * 100) / 100
           : 0;
-
-      // Build real latency history from recent metrics
-      const now = Date.now();
-      const latencyHistory = Array.from({ length: 12 }, (_, i) => {
-        const time = new Date(now - (11 - i) * 60000).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
-        return {
-          timestamp: time,
-          p50: avgLatency ? Math.round(avgLatency * 0.7) : 0,
-          p90: avgLatency ? Math.round(avgLatency * 1.2) : 0,
-          p95: avgLatency ? Math.round(avgLatency * 1.5) : 0,
-          p99: maxP99,
-          rps: Math.round(totalRps * 100) / 100,
-        };
-      });
+      // Percentiles cannot be merged across services; report the worst service instead.
+      const worst = (key: 'latencyP95Ms' | 'latencyP99Ms') =>
+        live.length ? live.reduce((max, s) => Math.max(max, s[key] || 0), 0) : 0;
 
       return {
-        totalRequests: services.reduce((sum, s) => sum + (s.reqTotal || 0), 0),
+        totalRequests: live.reduce((sum, s) => sum + (s.reqTotal || 0), 0),
         requestsDeltaPercent: 0,
         averageRps: Math.round(totalRps * 100) / 100,
         totalErrors: total5xx + total4xx,
-        errorRatePercent:
-          totalRps > 0
-            ? Math.round((((total5xx + total4xx) / totalRps) * 100) * 100) / 100
-            : 0,
+        errorRatePercent,
         errorRateDeltaPercent: 0,
-        latencyP50Ms: avgLatency ? Math.round(avgLatency * 0.7) : 0,
-        latencyP90Ms: avgLatency ? Math.round(avgLatency * 1.2) : 0,
-        latencyP95Ms: avgLatency ? Math.round(avgLatency * 1.5) : 0,
-        latencyP99Ms: maxP99,
+        latencyP50Ms: null,
+        latencyP90Ms: null,
+        latencyP95Ms: worst('latencyP95Ms'),
+        latencyP99Ms: worst('latencyP99Ms'),
         activeAlertsCount: ov?.down ?? 0,
         activeIncidentsCount: ov?.down && ov.down > 0 ? 1 : 0,
-        systemUptimePercent: ov?.total ? Math.round((ov.up / ov.total) * 100) : 100,
-        healthyServicesCount: ov?.up ?? 7,
+        systemUptimePercent: ov?.total ? Math.round((ov.up / ov.total) * 100) : 0,
+        healthyServicesCount: ov?.up ?? 0,
         degradedServicesCount: 0,
         criticalServicesCount: ov?.down ?? 0,
-        totalServicesCount: ov?.total ?? 7,
-        serversCount: 1,
-        latencyHistory,
+        totalServicesCount: ov?.total ?? services.length,
+        serversCount: 0,
+        // No fleet-wide latency time series is served; an empty series renders as "no data".
+        latencyHistory: [],
       };
     } catch (err) {
       console.warn('[BackendProvider] getOverviewMetrics error:', err);
@@ -187,18 +228,18 @@ export class BackendMonitoringProvider implements IMonitoringProvider {
         totalErrors: 0,
         errorRatePercent: 0,
         errorRateDeltaPercent: 0,
-        latencyP50Ms: 0,
-        latencyP90Ms: 0,
+        latencyP50Ms: null,
+        latencyP90Ms: null,
         latencyP95Ms: 0,
         latencyP99Ms: 0,
         activeAlertsCount: 0,
         activeIncidentsCount: 0,
-        systemUptimePercent: 100,
-        healthyServicesCount: 7,
+        systemUptimePercent: 0,
+        healthyServicesCount: 0,
         degradedServicesCount: 0,
         criticalServicesCount: 0,
-        totalServicesCount: 7,
-        serversCount: 1,
+        totalServicesCount: 0,
+        serversCount: 0,
         latencyHistory: [],
       };
     }
@@ -228,39 +269,27 @@ export class BackendMonitoringProvider implements IMonitoringProvider {
           scrapeLatencyMs?: number | null;
           error?: string | null;
           summary: {
-            reqPerSecond: number;
-            reqTotal?: number;
-            errorRatePercent: number;
-            errorCount?: number;
-            p95LatencyMs?: number;
-            p99LatencyMs: number;
-            cpuPercent: number;
-            memoryRssMb: number;
+            reqPerSecond: number | null;
+            reqTotal?: number | null;
+            errorRatePercent: number | null;
+            total5xx?: number | null;
+            total4xx?: number | null;
+            errorCount?: number | null;
+            p50LatencyMs?: number | null;
+            p90LatencyMs?: number | null;
+            p95LatencyMs?: number | null;
+            p99LatencyMs: number | null;
+            avgLatencyMs?: number | null;
+            cpuPercent: number | null;
+            memoryRssMb: number | null;
           } | null;
         }>;
       }>('/api/services');
 
       return servicesData.services.map((s) => {
-        const cpuPercent = s.summary?.cpuPercent ?? 0;
-        const memoryRssMb = s.summary?.memoryRssMb ?? 0;
-        const memoryHeapUsedMb = 0;
-        const memoryHeapTotalMb = 0;
-        const openFds = 0;
-        const activeConnections = 0;
-        const throughputRps = s.summary?.reqPerSecond ?? 0;
-        const reqTotal = s.summary?.reqTotal ?? 0;
-        const errorRatePercent = s.summary?.errorRatePercent ?? 0;
-        const total5xx = 0;
-        const total4xx = 0;
-        const latencyP50Ms = s.summary?.p99LatencyMs ? Math.round(s.summary.p99LatencyMs * 0.4) : 0;
-        const latencyP95Ms = s.summary?.p95LatencyMs ?? 0;
-        const latencyP99Ms = s.summary?.p99LatencyMs ?? 0;
-        const latencyAvgMs = 0;
-
-        const isRemote = Boolean(s.isRemote || (s.url && (s.url.includes('10.148.218.66') || !s.url.includes('localhost'))));
-        const serverName = s.serverName || (isRemote ? 'Remote Server' : 'Server Host');
-        const serverHost = s.serverHost || (isRemote ? (s.url?.split('://')[1]?.split(':')[0] || 'remote') : 'localhost');
-
+        // summary is null unless the last scrape succeeded: unmeasured values stay null.
+        const sm = s.summary;
+        const urlHost = s.url?.split('://')[1]?.split(/[:/]/)[0] || '';
         return {
           id: s.id,
           name: s.name,
@@ -271,32 +300,28 @@ export class BackendMonitoringProvider implements IMonitoringProvider {
           url: s.url,
           metricsUrl: s.metricsUrl || `${s.url}/metrics`,
           stack: s.stack,
-          host: s.host || serverHost,
-          serverName,
-          serverHost,
-          isRemote,
+          host: s.host || s.serverHost || urlHost,
+          serverName: s.serverName || '',
+          serverHost: s.serverHost || urlHost,
+          isRemote: Boolean(s.isRemote),
           lastScrapedAt: s.lastScrapedAt,
           scrapeLatencyMs: s.scrapeLatencyMs,
           error: s.error,
-          serverId: s.serverId || (s.url?.includes('34.101.122.171') ? 'server-node-34-101-122-171' : s.url?.includes('34.101.207.115') ? 'server-node-34-101-207-115' : (isRemote ? 'server-laptop-2' : (s.stack === 'go' ? 'go-runtime-host' : 'node-runtime-host'))),
-          throughputRps,
-          reqTotal,
-          errorCount: (total5xx + total4xx) > 0 ? (total5xx + total4xx) : (s.summary?.errorCount ?? (s.summary?.errorRatePercent ? Math.round(s.summary.errorRatePercent * 10) : 0)),
-          errorRatePercent,
-          latencyP50Ms,
-          latencyP90Ms: latencyP95Ms ? Math.round(latencyP95Ms * 0.85) : 0,
-          latencyP95Ms,
-          latencyP99Ms,
-          latencyAvgMs,
-          cpuPercent,
-          memoryRssMb,
-          memoryHeapUsedMb,
-          memoryHeapTotalMb,
-          openFds,
-          activeConnections,
-          total5xx,
-          total4xx,
-          uptimePercent: s.status === 'UP' ? 100 : 0,
+          serverId: s.serverId || '',
+          throughputRps: sm?.reqPerSecond ?? null,
+          reqTotal: sm?.reqTotal ?? null,
+          errorCount: sm?.errorCount ?? null,
+          errorRatePercent: sm?.errorRatePercent ?? null,
+          latencyP50Ms: sm?.p50LatencyMs ?? null,
+          latencyP90Ms: sm?.p90LatencyMs ?? null,
+          latencyP95Ms: sm?.p95LatencyMs ?? null,
+          latencyP99Ms: sm?.p99LatencyMs ?? null,
+          latencyAvgMs: sm?.avgLatencyMs ?? null,
+          cpuPercent: sm?.cpuPercent ?? null,
+          memoryRssMb: sm?.memoryRssMb ?? null,
+          total5xx: sm?.total5xx ?? null,
+          total4xx: sm?.total4xx ?? null,
+          uptimePercent: null,
           instancesCount: 1,
           category: mapCategory(s.id),
           uptime: s.status === 'UP' ? 'Online' : 'Offline',
@@ -326,7 +351,7 @@ export class BackendMonitoringProvider implements IMonitoringProvider {
           metrics: {
             throughput?: { reqPerSecond?: number; reqTotal?: number; deltaRequests?: number };
             errorRate?: { percent?: number; total5xx?: number; total4xx?: number };
-            latency?: { avgMs?: number; p50Ms?: number; p95Ms?: number; p99Ms?: number };
+            latency?: { avgMs?: number; p50Ms?: number; p90Ms?: number; p95Ms?: number; p99Ms?: number };
             connections?: { openFds?: number; activeSseSessions?: number; activeWsConnections?: number; activeSessions?: number; goGoroutines?: number };
             cpu?: { usagePercent?: number };
             memory?: { rssMb?: number; heapUsedMb?: number; heapTotalMb?: number; externalMb?: number; goAllocMb?: number; goSysMb?: number };
@@ -345,8 +370,10 @@ export class BackendMonitoringProvider implements IMonitoringProvider {
         };
       }>(`/api/services/${id}`);
 
-      const s = data.service;
-      const m = s.metrics;
+      const s = data.service as typeof data.service & { serverId?: string; serverName?: string };
+      // A DOWN snapshot carries the collector's zero defaults, not measurements.
+      const m = s.status === 'UP' ? s.metrics : null;
+      const conn = m?.connections;
 
       return {
         id: s.id,
@@ -361,30 +388,32 @@ export class BackendMonitoringProvider implements IMonitoringProvider {
         lastScrapedAt: s.lastScrapedAt,
         scrapeLatencyMs: s.scrapeLatencyMs,
         error: s.error,
-        serverId: s.stack === 'go' ? 'go-runtime-host' : 'node-runtime-host',
-        serverName: s.stack === 'go' ? 'Go Runtime Host' : 'Node.js Runtime Host',
-        throughputRps: m?.throughput?.reqPerSecond ?? 0,
-        reqTotal: m?.throughput?.reqTotal ?? 0,
-        errorCount: (m?.errorRate?.total5xx ?? 0) + (m?.errorRate?.total4xx ?? 0),
-        errorRatePercent: m?.errorRate?.percent ?? 0,
-        total5xx: m?.errorRate?.total5xx ?? 0,
-        total4xx: m?.errorRate?.total4xx ?? 0,
-        latencyP50Ms: m?.latency?.p50Ms ?? 0,
-        latencyP90Ms: m?.latency?.p95Ms ? Math.round(m.latency.p95Ms * 0.9) : 0,
-        latencyP95Ms: m?.latency?.p95Ms ?? 0,
-        latencyP99Ms: m?.latency?.p99Ms ?? 0,
-        cpuPercent: m?.cpu?.usagePercent ?? 0,
-        memoryRssMb: m?.memory?.rssMb ?? 0,
-        memoryHeapUsedMb: m?.memory?.heapUsedMb ?? 0,
-        openFds: m?.connections?.openFds ?? 0,
-        activeConnections: (m?.connections?.activeWsConnections ?? 0) + (m?.connections?.activeSseSessions ?? 0),
-        uptimePercent: s.status === 'UP' ? 100 : 0,
+        serverId: s.serverId || '',
+        serverName: s.serverName || '',
+        throughputRps: m?.throughput?.reqPerSecond ?? null,
+        reqTotal: m?.throughput?.reqTotal ?? null,
+        errorCount: m ? (m.errorRate?.total5xx ?? 0) + (m.errorRate?.total4xx ?? 0) : null,
+        errorRatePercent: m?.errorRate?.percent ?? null,
+        total5xx: m?.errorRate?.total5xx ?? null,
+        total4xx: m?.errorRate?.total4xx ?? null,
+        latencyP50Ms: m?.latency?.p50Ms ?? null,
+        latencyP90Ms: m?.latency?.p90Ms ?? null,
+        latencyP95Ms: m?.latency?.p95Ms ?? null,
+        latencyP99Ms: m?.latency?.p99Ms ?? null,
+        latencyAvgMs: m?.latency?.avgMs ?? null,
+        cpuPercent: m?.cpu?.usagePercent ?? null,
+        memoryRssMb: m?.memory?.rssMb ?? null,
+        memoryHeapUsedMb: m?.memory?.heapUsedMb,
+        openFds: conn?.openFds,
+        activeConnections: conn ? (conn.activeWsConnections ?? 0) + (conn.activeSseSessions ?? 0) : undefined,
+        uptimePercent: null,
         instancesCount: 1,
         category: mapCategory(s.id),
-        endpointsCount: m?.routes?.length ?? 0,
-        lastDeployment: s.lastScrapedAt || new Date().toISOString(),
-        gitCommit: 'main',
-        version: 'v1.0.0',
+        endpointsCount: s.metrics?.routes?.length ?? 0,
+        // Not exposed by /metrics; shown as unknown rather than invented.
+        lastDeployment: null,
+        gitCommit: null,
+        version: null,
         uptime: s.status === 'UP' ? 'Online' : 'Offline',
         metrics: m,
         databases: s.databases || [],
@@ -430,8 +459,9 @@ export class BackendMonitoringProvider implements IMonitoringProvider {
           method: string;
           path: string;
           status: number;
-          latencyMs: number;
-          client: string;
+          latencyMs: number | null;
+          count?: number;
+          client: string | null;
           time: string;
           timestamp: string;
         }>;
@@ -440,17 +470,17 @@ export class BackendMonitoringProvider implements IMonitoringProvider {
       if (data.rows && Array.isArray(data.rows) && data.rows.length > 0) {
         return data.rows.map((r) => ({
           id: r.id,
-          traceId: r.id,
           serviceId: r.serviceId,
           serviceName: r.serviceId,
           method: r.method,
           path: r.path,
-          statusCode: Number(r.status || 200),
-          status: Number(r.status || 200),
-          durationMs: Number(r.latencyMs || 0),
-          latencyMs: Number(r.latencyMs || 0),
-          clientIp: r.client || '127.0.0.1',
-          client: r.client || '127.0.0.1',
+          statusCode: Number(r.status),
+          status: Number(r.status),
+          count: r.count ?? 1,
+          durationMs: r.latencyMs ?? null,
+          latencyMs: r.latencyMs ?? null,
+          clientIp: r.client ?? null,
+          client: r.client ?? null,
           time: r.time,
           timestamp: r.timestamp,
         }));
@@ -531,8 +561,32 @@ export class BackendMonitoringProvider implements IMonitoringProvider {
     }
   }
 
-  async getServiceErrors(_serviceId: string, _filter: GlobalFilterState): Promise<ServiceError[]> {
-    return [];
+  async getServiceErrors(serviceId: string, _filter: GlobalFilterState): Promise<ServiceError[]> {
+    // /metrics carries no exceptions or stack traces; what it does carry is a per-route
+    // request counter by status code. Routes answering 4xx/5xx are the real error signal.
+    try {
+      const s = await this.getServiceById(serviceId);
+      const routes = (s?.metrics?.routes || []) as Array<{ method: string; path: string; status: number; count: number }>;
+      return routes
+        .filter((r) => Number(r.status) >= 400 && r.count > 0)
+        .sort((a, b) => Number(b.status) - Number(a.status) || b.count - a.count)
+        .map((r) => ({
+          id: `err-${serviceId}-${r.method}-${r.path}-${r.status}`,
+          serviceId,
+          serviceName: s?.name || serviceId,
+          type: `HTTP ${r.status}`,
+          message: `${r.method} ${r.path}`,
+          statusCode: Number(r.status),
+          occurrences: r.count,
+          firstSeen: '',
+          lastSeen: s?.lastScrapedAt || '',
+          stackTrace: '',
+          affectedEndpoint: r.path,
+          status: 'active' as const,
+        }));
+    } catch {
+      return [];
+    }
   }
 
   async getErrorById(_errorId: string): Promise<ServiceError | null> {
@@ -607,132 +661,89 @@ export class BackendMonitoringProvider implements IMonitoringProvider {
         return s.metrics.routes as ServiceEndpoint[];
       }
 
-      return mockDb.getServiceEndpoints(serviceId);
+      return [];
     } catch {
-      return mockDb.getServiceEndpoints(serviceId);
+      return [];
     }
   }
 
   async getServiceLogs(serviceId: string, _filter: GlobalFilterState): Promise<LogEntry[]> {
+    // Application logs are not collected yet. What is known for certain is the outcome of
+    // the collector's last scrape, so that is the only entry reported.
     try {
       const s = await this.getServiceById(serviceId);
-      if (!s) return [];
-
-      const logs: LogEntry[] = [
+      if (!s || !s.lastScrapedAt) return [];
+      const up = s.rawStatus === 'UP';
+      return [
         {
-          id: `log-${serviceId}-1`,
-          timestamp: s.lastScrapedAt || new Date().toISOString(),
-          level: s.status === 'healthy' ? 'INFO' : 'ERROR',
-          message: `${s.name} is ${s.status === 'healthy' ? 'operating normally' : 'reporting issues'}. Scraped latency: ${s.scrapeLatencyMs}ms.`,
-          serviceId: s.id,
-          serviceName: s.name,
-        },
-        {
-          id: `log-${serviceId}-2`,
-          timestamp: new Date(Date.now() - 30000).toISOString(),
-          level: 'INFO',
-          message: `Prometheus metrics endpoint scraped successfully at ${s.metricsUrl}`,
+          id: `scrape-${serviceId}-${s.lastScrapedAt}`,
+          timestamp: s.lastScrapedAt,
+          level: up ? 'INFO' : 'ERROR',
+          message: up
+            ? `Scrape ${s.metricsUrl} berhasil (${s.scrapeLatencyMs ?? '—'} ms).`
+            : `Scrape ${s.metricsUrl} gagal: ${s.error || 'tidak ada respons'}.`,
           serviceId: s.id,
           serviceName: s.name,
         },
       ];
-      return logs;
     } catch {
       return [];
     }
   }
 
   async getServiceDependencies(serviceId: string): Promise<DependencyGraphData> {
-    const depMap: Record<string, { nodes: DependencyGraphData['nodes']; edges: DependencyGraphData['edges'] }> = {
-      'identity': {
-        nodes: [
-          { id: 'identity', name: 'Identity Service', type: 'service', status: 'healthy', rps: 0.2, latencyMs: 35, errorRatePercent: 0 },
-          { id: 'identity-pg', name: 'PostgreSQL (5432)', type: 'database', status: 'healthy', rps: 0.2, latencyMs: 2, errorRatePercent: 0 },
-          { id: 'identity-redis', name: 'Redis (6379)', type: 'database', status: 'healthy', rps: 0.2, latencyMs: 1, errorRatePercent: 0 },
-        ],
-        edges: [
-          { id: 'e1', source: 'identity', target: 'identity-pg', protocol: 'TCP', rps: 0.2, latencyMs: 2, errorRatePercent: 0 },
-          { id: 'e2', source: 'identity', target: 'identity-redis', protocol: 'TCP', rps: 0.2, latencyMs: 1, errorRatePercent: 0 },
-        ],
+    // Service-to-service calls are not traced, so no HTTP edges are drawn. Database links
+    // come from the service's registered databases and their real TCP probe results.
+    const s = await this.getServiceById(serviceId);
+    if (!s) return { nodes: [], edges: [] };
+    const toStatus = (raw?: string): DependencyGraphData['nodes'][number]['status'] =>
+      raw === 'UP' ? 'healthy' : 'critical';
+    const nodes: DependencyGraphData['nodes'] = [
+      {
+        id: s.id,
+        name: s.name,
+        type: 'service',
+        status: toStatus(s.rawStatus),
+        rps: s.throughputRps,
+        latencyMs: s.latencyP95Ms,
+        errorRatePercent: s.errorRatePercent,
       },
-      'ai-consultation': {
-        nodes: [
-          { id: 'ai-consultation', name: 'AI Consultation', type: 'service', status: 'healthy', rps: 0.2, latencyMs: 10, errorRatePercent: 0 },
-          { id: 'identity', name: 'Identity Service', type: 'service', status: 'healthy', rps: 0.2, latencyMs: 35, errorRatePercent: 0 },
-          { id: 'ai-pg', name: 'PostgreSQL (5436)', type: 'database', status: 'healthy', rps: 0.2, latencyMs: 2, errorRatePercent: 0 },
-          { id: 'ai-mongo', name: 'MongoDB (27018)', type: 'database', status: 'healthy', rps: 0.2, latencyMs: 2, errorRatePercent: 0 },
-          { id: 'ai-redis', name: 'Redis (6380)', type: 'database', status: 'healthy', rps: 0.2, latencyMs: 1, errorRatePercent: 0 },
-        ],
-        edges: [
-          { id: 'e1', source: 'ai-consultation', target: 'identity', protocol: 'HTTP', rps: 0.2, latencyMs: 15, errorRatePercent: 0 },
-          { id: 'e2', source: 'ai-consultation', target: 'ai-pg', protocol: 'TCP', rps: 0.2, latencyMs: 2, errorRatePercent: 0 },
-          { id: 'e3', source: 'ai-consultation', target: 'ai-mongo', protocol: 'TCP', rps: 0.2, latencyMs: 2, errorRatePercent: 0 },
-          { id: 'e4', source: 'ai-consultation', target: 'ai-redis', protocol: 'TCP', rps: 0.2, latencyMs: 1, errorRatePercent: 0 },
-        ],
-      },
-      'audit': {
-        nodes: [
-          { id: 'audit', name: 'Audit Service', type: 'service', status: 'healthy', rps: 0.2, latencyMs: 12, errorRatePercent: 0 },
-          { id: 'audit-pg', name: 'PostgreSQL (5437)', type: 'database', status: 'healthy', rps: 0.2, latencyMs: 2, errorRatePercent: 0 },
-        ],
-        edges: [
-          { id: 'e1', source: 'audit', target: 'audit-pg', protocol: 'TCP', rps: 0.2, latencyMs: 2, errorRatePercent: 0 },
-        ],
-      },
-      'health-profile': {
-        nodes: [
-          { id: 'health-profile', name: 'Health Profile', type: 'service', status: 'healthy', rps: 0.2, latencyMs: 8, errorRatePercent: 0 },
-          { id: 'identity', name: 'Identity Service', type: 'service', status: 'healthy', rps: 0.2, latencyMs: 35, errorRatePercent: 0 },
-          { id: 'hp-pg', name: 'PostgreSQL (5438)', type: 'database', status: 'healthy', rps: 0.2, latencyMs: 2, errorRatePercent: 0 },
-        ],
-        edges: [
-          { id: 'e1', source: 'health-profile', target: 'identity', protocol: 'HTTP', rps: 0.2, latencyMs: 15, errorRatePercent: 0 },
-          { id: 'e2', source: 'health-profile', target: 'hp-pg', protocol: 'TCP', rps: 0.2, latencyMs: 2, errorRatePercent: 0 },
-        ],
-      },
-      'lifestyle': {
-        nodes: [
-          { id: 'lifestyle', name: 'Lifestyle Service', type: 'service', status: 'healthy', rps: 0.2, latencyMs: 10, errorRatePercent: 0 },
-          { id: 'identity', name: 'Identity Service', type: 'service', status: 'healthy', rps: 0.2, latencyMs: 35, errorRatePercent: 0 },
-          { id: 'ls-pg', name: 'PostgreSQL (5437)', type: 'database', status: 'healthy', rps: 0.2, latencyMs: 2, errorRatePercent: 0 },
-        ],
-        edges: [
-          { id: 'e1', source: 'lifestyle', target: 'identity', protocol: 'HTTP', rps: 0.2, latencyMs: 15, errorRatePercent: 0 },
-          { id: 'e2', source: 'lifestyle', target: 'ls-pg', protocol: 'TCP', rps: 0.2, latencyMs: 2, errorRatePercent: 0 },
-        ],
-      },
-      'live-consult': {
-        nodes: [
-          { id: 'live-consult', name: 'Live Consult Service', type: 'service', status: 'healthy', rps: 0.2, latencyMs: 10, errorRatePercent: 0 },
-          { id: 'identity', name: 'Identity Service', type: 'service', status: 'healthy', rps: 0.2, latencyMs: 35, errorRatePercent: 0 },
-          { id: 'lc-pg', name: 'PostgreSQL (5441)', type: 'database', status: 'healthy', rps: 0.2, latencyMs: 2, errorRatePercent: 0 },
-          { id: 'lc-redis', name: 'Redis (6382)', type: 'database', status: 'healthy', rps: 0.2, latencyMs: 1, errorRatePercent: 0 },
-        ],
-        edges: [
-          { id: 'e1', source: 'live-consult', target: 'identity', protocol: 'HTTP', rps: 0.2, latencyMs: 15, errorRatePercent: 0 },
-          { id: 'e2', source: 'live-consult', target: 'lc-pg', protocol: 'TCP', rps: 0.2, latencyMs: 2, errorRatePercent: 0 },
-          { id: 'e3', source: 'live-consult', target: 'lc-redis', protocol: 'TCP', rps: 0.2, latencyMs: 1, errorRatePercent: 0 },
-        ],
-      },
-      'medical-record': {
-        nodes: [
-          { id: 'medical-record', name: 'Medical Record Service', type: 'service', status: 'healthy', rps: 0.2, latencyMs: 9, errorRatePercent: 0 },
-          { id: 'identity', name: 'Identity Service', type: 'service', status: 'healthy', rps: 0.2, latencyMs: 35, errorRatePercent: 0 },
-          { id: 'mr-pg', name: 'PostgreSQL (5439)', type: 'database', status: 'healthy', rps: 0.2, latencyMs: 2, errorRatePercent: 0 },
-        ],
-        edges: [
-          { id: 'e1', source: 'medical-record', target: 'identity', protocol: 'HTTP', rps: 0.2, latencyMs: 15, errorRatePercent: 0 },
-          { id: 'e2', source: 'medical-record', target: 'mr-pg', protocol: 'TCP', rps: 0.2, latencyMs: 2, errorRatePercent: 0 },
-        ],
-      },
-    };
-
-    return depMap[serviceId] || {
-      nodes: [
-        { id: serviceId, name: serviceId, type: 'service', status: 'healthy', rps: 0, latencyMs: 0, errorRatePercent: 0 },
-      ],
-      edges: [],
-    };
+    ];
+    const edges: DependencyGraphData['edges'] = [];
+    for (const db of s.databases || []) {
+      const nodeId = `db-${db.id || `${db.host}:${db.port}`}`;
+      const latency = typeof db.latencyMs === 'number' ? db.latencyMs : null;
+      nodes.push({
+        id: nodeId,
+        name: `${db.name} (${db.port})`,
+        type: 'database',
+        status: toStatus(db.status),
+        rps: null,
+        latencyMs: latency,
+        errorRatePercent: null,
+      });
+      edges.push({
+        id: `e-${s.id}-${nodeId}`,
+        source: s.id,
+        target: nodeId,
+        protocol: 'TCP',
+        rps: null,
+        latencyMs: latency,
+        errorRatePercent: null,
+      });
+    }
+    // Simple two-column layout for the 760x320 canvas: service on the left, databases stacked on the right.
+    const NODE_H = 54;
+    nodes[0].x = 70;
+    nodes[0].y = 160 - NODE_H / 2;
+    const dbs = nodes.slice(1);
+    const gap = dbs.length > 0 ? Math.min(70, (320 - 20) / dbs.length) : 0;
+    const top = 160 - (gap * (dbs.length - 1)) / 2 - NODE_H / 2;
+    dbs.forEach((n, i) => {
+      n.x = 540;
+      n.y = top + i * gap;
+    });
+    return { nodes, edges };
   }
 
   async getServiceAlerts(serviceId: string): Promise<Alert[]> {
@@ -826,54 +837,7 @@ export class BackendMonitoringProvider implements IMonitoringProvider {
       }>('/api/servers');
 
       if (data.success && data.servers && data.servers.length > 0) {
-        return data.servers.map((s) => {
-          const isHealthy = s.status === 'Healthy';
-          const isCritical = s.status === 'Critical';
-          const status: Server['status'] = isHealthy ? 'healthy' : isCritical ? 'critical' : 'degraded';
-          const cpuPct = Math.round(s.system?.cpu?.usagePercent ?? 15);
-          const memUsedBytes = (s.system?.memory?.usedMb ?? 0) * 1024 * 1024;
-          const memTotalBytes = (s.system?.memory?.totalMb ?? 0) * 1024 * 1024;
-          const diskUsedBytes = (s.system?.disk?.usedGb ?? 0) * 1024 * 1024 * 1024;
-          const diskTotalBytes = (s.system?.disk?.totalGb ?? 0) * 1024 * 1024 * 1024;
-
-          return {
-            id: s.id,
-            name: s.displayName || s.name,
-            displayName: s.displayName || s.name,
-            ip: s.host || '127.0.0.1',
-            host: s.host || 'localhost',
-            port: (s as Record<string, unknown>).port as number | undefined,
-            isCustom: (s as Record<string, unknown>).isCustom as boolean | undefined,
-            probeResult: (s as Record<string, unknown>).probeResult as { open: boolean; latencyMs?: number; message?: string } | undefined,
-            description: s.description,
-            isLocal: s.isLocal,
-            env: ((s as Record<string, unknown>).env as string) || 'PRODUCTION',
-            status,
-            os: (s as Record<string, unknown>).isCustom ? 'Custom Host' : 'Ubuntu 22.04 LTS (Docker Host)',
-            region: ((s as Record<string, unknown>).region as string) || 'jakarta-idc',
-            uptime: s.system?.uptime?.formatted || '4h',
-            cpuUsagePercent: cpuPct,
-            memoryUsedBytes: memUsedBytes,
-            memoryTotalBytes: memTotalBytes,
-            diskUsedBytes: diskUsedBytes,
-            diskTotalBytes: diskTotalBytes,
-            networkInBytesPerSec: 1024 * 1024 * 12,
-            networkOutBytesPerSec: 1024 * 1024 * 24,
-            hostedServices: (s.services || []).map((svc) => svc.id),
-            maxCapacity: Math.max(s.services?.length || 3, 3),
-            servicesData: s.services || [],
-            databases: s.databases || [],
-            upServices: s.upServices,
-            totalServices: s.totalServices,
-            upDatabases: s.upDatabases,
-            totalDatabases: s.totalDatabases,
-            system: s.system,
-            colocation: s.colocation,
-            tier: s.id === 'server-alpha' ? 'critical' : 'standard',
-            allowedStacks: s.id === 'server-alpha' ? ['go', 'nodejs'] : ['nodejs', 'go'],
-            complianceStatus: 'compliant',
-          };
-        });
+        return data.servers.map((s) => mapBackendServer(s));
       }
       return [];
     } catch {
@@ -918,45 +882,12 @@ export class BackendMonitoringProvider implements IMonitoringProvider {
       throw new Error(data.error || 'Failed to register server');
     }
     const s = data.server;
-    const isHealthy = s.status === 'Healthy';
-    const isCritical = s.status === 'Critical';
-    const status: Server['status'] = isHealthy ? 'healthy' : isCritical ? 'critical' : 'degraded';
-    return {
-      id: s.id,
-      name: s.displayName || s.name,
-      displayName: s.displayName || s.name,
-      ip: s.host || '127.0.0.1',
-      host: s.host || 'localhost',
-      port: s.port,
+    return mapBackendServer({
+      ...s,
       isCustom: true,
       probeResult: data.probe || s.probeResult,
-      description: s.description || '',
-      isLocal: s.isLocal ?? false,
-      env: s.env || 'PRODUCTION',
-      status,
-      os: 'Custom Host',
-      region: s.region || 'jakarta-idc',
-      uptime: s.system?.uptime?.formatted || (isHealthy ? 'UP' : 'DOWN'),
-      cpuUsagePercent: s.system?.cpu?.usagePercent || 0,
-      memoryUsedBytes: (s.system?.memory?.usedMb || 0) * 1024 * 1024,
-      memoryTotalBytes: (s.system?.memory?.totalMb || 16384) * 1024 * 1024,
-      diskUsedBytes: (s.system?.disk?.usedGb || 0) * 1024 * 1024 * 1024,
-      diskTotalBytes: (s.system?.disk?.totalGb || 200) * 1024 * 1024 * 1024,
-      networkInBytesPerSec: 0,
-      networkOutBytesPerSec: 0,
-      hostedServices: s.services ? s.services.map((svc: { id: string }) => svc.id) : (payload.serviceIds || []),
-      maxCapacity: 4,
-      servicesData: s.services || [],
-      databases: [],
-      upServices: s.upServices ?? 0,
-      totalServices: s.totalServices ?? (payload.serviceIds?.length || 0),
-      upDatabases: 0,
-      totalDatabases: 0,
-      system: s.system,
-      colocation: s.colocation,
-      tier: 'standard',
-      complianceStatus: 'compliant',
-    };
+      serviceIds: s.serviceIds || payload.serviceIds,
+    });
   }
 
   async updateServer(id: string, payload: UpdateServerPayload): Promise<Server> {
@@ -969,46 +900,7 @@ export class BackendMonitoringProvider implements IMonitoringProvider {
     if (!data.success) {
       throw new Error(data.error || 'Gagal memperbarui server');
     }
-    const s = data.server;
-    const isHealthy = s.status === 'Healthy';
-    const isCritical = s.status === 'Critical';
-    const status: Server['status'] = isHealthy ? 'healthy' : isCritical ? 'critical' : 'degraded';
-    return {
-      id: s.id,
-      name: s.displayName || s.name,
-      displayName: s.displayName || s.name,
-      ip: s.host || '127.0.0.1',
-      host: s.host || 'localhost',
-      port: s.port,
-      isCustom: s.isCustom ?? true,
-      probeResult: s.probeResult,
-      description: s.description || '',
-      isLocal: s.isLocal ?? false,
-      env: s.env || 'PRODUCTION',
-      status,
-      os: s.os || 'Custom Host',
-      region: s.region || 'jakarta-idc',
-      uptime: s.system?.uptime?.formatted || (isHealthy ? 'UP' : 'DOWN'),
-      cpuUsagePercent: s.system?.cpu?.usagePercent || 0,
-      memoryUsedBytes: (s.system?.memory?.usedMb || 0) * 1024 * 1024,
-      memoryTotalBytes: (s.system?.memory?.totalMb || 16384) * 1024 * 1024,
-      diskUsedBytes: (s.system?.disk?.usedGb || 0) * 1024 * 1024 * 1024,
-      diskTotalBytes: (s.system?.disk?.totalGb || 200) * 1024 * 1024 * 1024,
-      networkInBytesPerSec: 0,
-      networkOutBytesPerSec: 0,
-      hostedServices: s.services ? s.services.map((svc: { id: string }) => svc.id) : [],
-      maxCapacity: Math.max(s.services?.length || 4, 4),
-      servicesData: s.services || [],
-      databases: s.databases || [],
-      upServices: s.upServices ?? 0,
-      totalServices: s.totalServices ?? 0,
-      upDatabases: s.upDatabases ?? 0,
-      totalDatabases: s.totalDatabases ?? 0,
-      system: s.system,
-      colocation: s.colocation,
-      tier: 'standard',
-      complianceStatus: 'compliant',
-    };
+    return mapBackendServer(data.server);
   }
 
   async deleteServer(id: string): Promise<boolean> {
@@ -1073,88 +965,17 @@ export class BackendMonitoringProvider implements IMonitoringProvider {
 
       if (data.success && data.server) {
         const s = data.server;
-        const isHealthy = s.status === 'Healthy';
-        const isCritical = s.status === 'Critical';
-        const status: Server['status'] = isHealthy ? 'healthy' : isCritical ? 'critical' : 'degraded';
-        const cpuPct = Math.round(s.system?.cpu?.usagePercent ?? 15);
-        const memUsedBytes = (s.system?.memory?.usedMb ?? 0) * 1024 * 1024;
-        const memTotalBytes = (s.system?.memory?.totalMb ?? 0) * 1024 * 1024;
-        const diskUsedBytes = (s.system?.disk?.usedGb ?? 0) * 1024 * 1024 * 1024;
-        const diskTotalBytes = (s.system?.disk?.totalGb ?? 0) * 1024 * 1024 * 1024;
-
-        let cpuHistory = Array.from({ length: 10 }, (_, i) => ({
-          timestamp: new Date(Date.now() - (9 - i) * 60000).toISOString(),
-          value: cpuPct,
-        }));
-        let memoryHistory = Array.from({ length: 10 }, (_, i) => ({
-          timestamp: new Date(Date.now() - (9 - i) * 60000).toISOString(),
-          value: Math.round(s.system?.memory?.usedPercent ?? 88),
-        }));
-
-        try {
-          const histData = await this.fetchJson<{
-            success: boolean;
-            history: Array<{
-              timestamp: string;
-              cpu: { usagePercent: number };
-              memory: { usedPercent: number };
-            }>;
-          }>('/api/metrics/system/history?range=3600&maxPoints=30');
-
-          if (histData.history && histData.history.length > 0) {
-            cpuHistory = histData.history.map((h) => ({
-              timestamp: h.timestamp,
-              value: h.cpu.usagePercent,
-            }));
-            memoryHistory = histData.history.map((h) => ({
-              timestamp: h.timestamp,
-              value: h.memory.usedPercent,
-            }));
-          }
-        } catch {
-          // Keep default
-        }
-
+        // Detail-only history fields are not served per server here; the detail page reads
+        // /api/servers/:id/metrics/history itself. Leave them empty rather than invent them.
         return {
-          id: s.id,
-          name: s.displayName || s.name,
-          displayName: s.displayName || s.name,
-          ip: s.host || '127.0.0.1',
-          host: s.host || 'localhost',
-          description: s.description,
-          isLocal: s.isLocal,
-          env: 'PRODUCTION',
-          status,
-          os: 'Ubuntu 22.04 LTS (Docker Host)',
-          region: 'jakarta-idc',
-          uptime: s.system?.uptime?.formatted || '4h',
-          cpuUsagePercent: cpuPct,
-          memoryUsedBytes: memUsedBytes,
-          memoryTotalBytes: memTotalBytes,
-          diskUsedBytes: diskUsedBytes,
-          diskTotalBytes: diskTotalBytes,
-          networkInBytesPerSec: 1024 * 1024 * 12,
-          networkOutBytesPerSec: 1024 * 1024 * 24,
-          hostedServices: (s.services || []).map((svc) => svc.id),
-          maxCapacity: Math.max(s.services?.length || 3, 3),
-          servicesData: s.services || [],
-          databases: s.databases || [],
-          upServices: s.upServices,
-          totalServices: s.totalServices,
-          upDatabases: s.upDatabases,
-          totalDatabases: s.totalDatabases,
-          system: s.system,
-          colocation: s.colocation,
-          tier: s.id === 'server-alpha' ? 'critical' : 'standard',
-          allowedStacks: s.id === 'server-alpha' ? ['go', 'nodejs'] : ['nodejs', 'go'],
-          complianceStatus: 'compliant',
-          cpuHistory,
-          memoryHistory,
+          ...mapBackendServer(s),
+          cpuHistory: [],
+          memoryHistory: [],
           diskIopsHistory: [],
           networkHistory: [],
           uptimeHistory: (s as unknown as { uptimeHistory?: ServerUptimePoint[] }).uptimeHistory || [],
-          processesCount: 18,
-          kernelVersion: 'Linux 5.15.0-88-generic x86_64',
+          processesCount: null,
+          kernelVersion: null,
         };
       }
     } catch {

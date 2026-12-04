@@ -248,49 +248,12 @@ async function buildServerResponse(server, includeColocation = false) {
     });
   }
 
-  // Dedicated server infrastructure metrics
-  let serverSystem = liveHostMetrics;
-  if (!serverSystem) {
-    if (server.spec) {
-      const cpuPct = parseFloat((server.spec.cpuUsagePercent || 0).toFixed(1));
-      const memUsedMb = server.spec.usedMemoryMb || 0;
-      const memTotalMb = server.spec.totalMemoryMb || 1;
-      const diskUsedGb = server.spec.usedDiskGb || 0;
-      const diskTotalGb = server.spec.totalDiskGb || 1;
-
-      serverSystem = {
-        cpu: {
-          usagePercent: cpuPct,
-          cores: server.spec.cores || 1,
-        },
-        memory: {
-          usedMb: memUsedMb,
-          totalMb: memTotalMb,
-          usedPercent: parseFloat(((memUsedMb / memTotalMb) * 100).toFixed(1)),
-        },
-        disk: {
-          usedGb: diskUsedGb,
-          totalGb: diskTotalGb,
-          usedPercent: parseFloat(((diskUsedGb / diskTotalGb) * 100).toFixed(1)),
-        },
-        uptime: {
-          seconds: server.spec.uptimeSeconds,
-          formatted: server.spec.uptimeFormatted,
-        },
-        timestamp: new Date().toISOString(),
-      };
-    } else if (server.host === 'localhost' || server.host === '127.0.0.1' || server.isLocal) {
-      serverSystem = formatSystemMetrics(getLatestSystemMetrics());
-    } else {
-      const isUp = probeResult ? probeResult.open : false;
-      serverSystem = {
-        cpu: { usagePercent: 0, cores: 0 },
-        memory: { usedMb: 0, totalMb: 0, usedPercent: 0 },
-        disk: { usedGb: 0, totalGb: 0, usedPercent: 0 },
-        uptime: { seconds: 0, formatted: isUp ? 'Active' : 'OFFLINE' },
-        timestamp: new Date().toISOString(),
-      };
-    }
+  // Host metrics come only from a live node_exporter scrape (or, for the dashboard's own host,
+  // from its local collector). When neither is available the value is null: the stored `spec`
+  // is a registration-time snapshot, not a measurement, and must not be presented as one.
+  let serverSystem = liveHostMetrics || null;
+  if (!serverSystem && (server.host === 'localhost' || server.host === '127.0.0.1' || server.isLocal)) {
+    serverSystem = formatSystemMetrics(getLatestSystemMetrics());
   }
 
   const upServices = services.filter((s) => s.status === 'UP').length;
@@ -313,7 +276,8 @@ async function buildServerResponse(server, includeColocation = false) {
     region: server.region || 'jakarta-idc',
     serviceIds: allServiceIds,
     status,
-    os: server.spec?.os || (server.isCustom ? 'Custom Host Node' : 'Ubuntu 22.04 LTS (Docker Host)'),
+    // 'Linux Remote Host (WSL Distro)' was a placeholder written by older registrations
+    os: (server.spec?.os && server.spec.os !== 'Linux Remote Host (WSL Distro)' ? server.spec.os : null) || serverSystem?.os || null,
     isLocal: !server.agentUrl,
     isCustom: Boolean(server.isCustom),
     probeResult,
@@ -469,28 +433,14 @@ router.post('/', async (req, res) => {
 
     const finalServiceIds = Array.from(registeredServiceIds);
 
-    // Server Hardware Spec
-    const serverSpec = spec ? {
-      cores: spec.cores || 16,
-      totalMemoryMb: spec.totalMemoryMb || 32768,
-      usedMemoryMb: spec.usedMemoryMb || Math.round((spec.totalMemoryMb || 32768) * 0.35),
-      totalDiskGb: spec.totalDiskGb || 500,
-      usedDiskGb: spec.usedDiskGb || 120,
-      cpuUsagePercent: spec.cpuUsagePercent || 15.0,
-      uptimeSeconds: spec.uptimeSeconds || 86400 * 3,
-      uptimeFormatted: spec.uptimeFormatted || '3d 00h',
-      os: spec.os || 'Linux Remote Host (WSL Distro)',
-    } : {
-      cores: 16,
-      totalMemoryMb: 32768,
-      usedMemoryMb: 11468,
-      totalDiskGb: 500,
-      usedDiskGb: 140,
-      cpuUsagePercent: 18.5,
-      uptimeSeconds: 86400 * 2,
-      uptimeFormatted: '2d 04h',
-      os: 'Linux Remote Host (WSL Distro)',
-    };
+    // Server hardware spec: keep only what was actually supplied (e.g. read from node_exporter
+    // during discovery). Missing fields stay absent instead of being filled with guesses.
+    const serverSpec = {};
+    if (spec && typeof spec === 'object') {
+      for (const [k, v] of Object.entries(spec)) {
+        if (v !== undefined && v !== null && v !== '') serverSpec[k] = v;
+      }
+    }
 
     const newServer = {
       id: serverId,

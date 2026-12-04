@@ -3,19 +3,18 @@ import { useParams } from 'react-router-dom';
 import { useServiceRequests } from '../../hooks/useServiceRequests';
 import { useServiceDailyRequests } from '../../hooks/useServiceDailyRequests';
 import { DataTable, ColumnDef } from '../../components/tables/DataTable';
-import { RequestDetail } from '../../components/monitoring/RequestDetail';
 import { LineChart, LineSeriesConfig } from '../../components/charts/LineChart';
 import { ChartSkeleton } from '../../components/common/LoadingSkeleton';
 import { ServiceRequest } from '../../types';
 import { formatTime } from '../../utils/dateUtils';
-import { ArrowRight, Activity, TrendingUp } from 'lucide-react';
+import { Activity, TrendingUp } from 'lucide-react';
+import { formatLatency } from '../../utils/formatters';
 
 export const ServiceRequestsTab: React.FC = () => {
   const { id = 'live-consult-service' } = useParams<{ id: string }>();
   const [granularity, setGranularity] = useState<'hourly' | 'daily'>('daily');
   const { data: requests = [], isLoading } = useServiceRequests(id);
   const { data: dailyRequests = [], isLoading: isLoadingDaily } = useServiceDailyRequests(id, granularity);
-  const [selectedRequest, setSelectedRequest] = useState<ServiceRequest | null>(null);
 
   const requestTimelineSeries: LineSeriesConfig[] = [
     { key: 'successfulRequests', name: '2xx/3xx Success', color: '#10b981', strokeWidth: 2 },
@@ -64,35 +63,36 @@ export const ServiceRequestsTab: React.FC = () => {
       ),
     },
     {
-      key: 'durationMs',
-      header: 'DURATION',
+      key: 'count',
+      header: 'JUMLAH',
       sortable: true,
+      align: 'right',
       render: (row) => (
-        <span
-          className={`font-mono font-semibold ${
-            row.durationMs > 1000
-              ? 'text-rose-600 dark:text-rose-400 font-bold'
-              : row.durationMs > 100
-              ? 'text-amber-600 dark:text-amber-400'
-              : 'text-emerald-600 dark:text-emerald-400'
-          }`}
-        >
-          {row.durationMs.toFixed(1)} ms
+        <span className="font-mono font-semibold text-slate-800 dark:text-slate-200">
+          {(row.count ?? 1).toLocaleString('id-ID')}
         </span>
       ),
     },
     {
-      key: 'traceId',
-      header: 'TRACE ID',
-      render: (row) => (
-        <span className="font-mono text-slate-500 dark:text-slate-400 text-[11px]">
-          {row.traceId}
-        </span>
-      ),
+      key: 'durationMs',
+      header: 'RATA-RATA LATENSI',
+      sortable: true,
+      render: (row) => {
+        const ms = row.durationMs;
+        const tone =
+          ms == null
+            ? 'text-slate-400'
+            : ms > 1000
+            ? 'text-rose-600 dark:text-rose-400 font-bold'
+            : ms > 100
+            ? 'text-amber-600 dark:text-amber-400'
+            : 'text-emerald-600 dark:text-emerald-400';
+        return <span className={`font-mono font-semibold ${tone}`}>{formatLatency(ms)}</span>;
+      },
     },
     {
       key: 'timestamp',
-      header: 'TIME',
+      header: 'WAKTU',
       sortable: true,
       render: (row) => (
         <span className="text-slate-500 dark:text-slate-400 text-[11px] font-mono">
@@ -100,25 +100,7 @@ export const ServiceRequestsTab: React.FC = () => {
         </span>
       ),
     },
-    {
-      key: 'actions',
-      header: 'ACTION',
-      align: 'right',
-      render: (row) => (
-        <button
-          onClick={(e) => {
-            e.stopPropagation();
-            setSelectedRequest(row);
-          }}
-          className="inline-flex items-center gap-1 text-xs text-cyan-600 dark:text-cyan-400 font-semibold hover:underline"
-        >
-          <span>Inspect Trace</span>
-          <ArrowRight className="w-3.5 h-3.5" />
-        </button>
-      ),
-    },
   ];
-
   return (
     <div className="space-y-6">
       {/* Top Header & Time-series Line Chart */}
@@ -153,7 +135,7 @@ export const ServiceRequestsTab: React.FC = () => {
                   : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white'
               }`}
             >
-              Per Hari (7d)
+              Per Hari (14 hari)
             </button>
           </div>
         </div>
@@ -180,10 +162,12 @@ export const ServiceRequestsTab: React.FC = () => {
           <div>
             <h3 className="text-sm font-bold text-slate-900 dark:text-white flex items-center gap-2">
               <Activity className="w-4 h-4 text-cyan-500" />
-              <span>Trace Ingress Log ({requests.length} events sampled)</span>
+              <span>Aktivitas Endpoint ({requests.length} baris)</span>
             </h3>
             <p className="text-xs text-slate-500 dark:text-slate-400">
-              Click any request row to inspect HTTP headers, payloads, and APM waterfall timeline
+              Satu baris per endpoint per siklus scrape: jumlah request baru dan rata-rata latensinya pada
+              interval itu, dihitung dari counter Prometheus. Request individual, header, dan payload tidak
+              tersedia dari /metrics.
             </p>
           </div>
         </div>
@@ -192,17 +176,10 @@ export const ServiceRequestsTab: React.FC = () => {
           data={requests as unknown as Record<string, unknown>[]}
           columns={columns as unknown as ColumnDef<Record<string, unknown>>[]}
           isLoading={isLoading}
-          onRowClick={(row) => setSelectedRequest(row as unknown as ServiceRequest)}
-          searchPlaceholder="Filter requests by path, trace ID..."
+          searchPlaceholder="Cari path, method, atau status..."
           pageSize={10}
         />
       </div>
-
-      <RequestDetail
-        request={selectedRequest}
-        isOpen={Boolean(selectedRequest)}
-        onClose={() => setSelectedRequest(null)}
-      />
     </div>
   );
 };

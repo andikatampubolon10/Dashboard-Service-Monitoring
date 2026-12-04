@@ -45,7 +45,7 @@ export const ServiceLatencyTab: React.FC = () => {
             <span>p50 Median</span>
           </div>
           <div className="text-2xl font-bold font-mono text-cyan-600 dark:text-cyan-400 mt-2">
-            {formatLatency(service?.latencyP50Ms ?? 0)}
+            {formatLatency(service?.latencyP50Ms)}
           </div>
           <span className="text-[10px] text-slate-400 mt-1 font-mono">50% of requests faster than this</span>
         </div>
@@ -56,7 +56,7 @@ export const ServiceLatencyTab: React.FC = () => {
             <span>p90 Latency</span>
           </div>
           <div className="text-2xl font-bold font-mono text-emerald-600 dark:text-emerald-400 mt-2">
-            {formatLatency(service?.latencyP90Ms ?? 0)}
+            {formatLatency(service?.latencyP90Ms)}
           </div>
           <span className="text-[10px] text-slate-400 mt-1 font-mono">90% of requests faster than this</span>
         </div>
@@ -69,7 +69,7 @@ export const ServiceLatencyTab: React.FC = () => {
           <div className={`text-2xl font-bold font-mono mt-2 ${
             (service?.latencyP95Ms || 0) > 50 ? 'text-amber-600 dark:text-amber-400' : 'text-slate-900 dark:text-white'
           }`}>
-            {formatLatency(service?.latencyP95Ms ?? 0)}
+            {formatLatency(service?.latencyP95Ms)}
           </div>
           <span className="text-[10px] text-slate-400 mt-1 font-mono">SLA Threshold: 50.0 ms</span>
         </div>
@@ -82,7 +82,7 @@ export const ServiceLatencyTab: React.FC = () => {
           <div className={`text-2xl font-bold font-mono mt-2 ${
             (service?.latencyP99Ms || 0) > 100 ? 'text-rose-600 dark:text-rose-400' : 'text-slate-900 dark:text-white'
           }`}>
-            {formatLatency(service?.latencyP99Ms ?? 0)}
+            {formatLatency(service?.latencyP99Ms)}
           </div>
           <span className="text-[10px] text-rose-500/80 mt-1 font-mono">Outlier tail latency ceiling</span>
         </div>

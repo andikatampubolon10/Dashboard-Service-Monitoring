@@ -9,7 +9,7 @@ import { LineChart, LineSeriesConfig } from '../../components/charts/LineChart';
 import { ChartSkeleton } from '../../components/common/LoadingSkeleton';
 import { Modal } from '../../components/common/Modal';
 import { monitoringApi } from '../../services/monitoringApi';
-import { formatNumber, formatRps } from '../../utils/formatters';
+import { formatNumber, formatRps, formatLatency, formatPercent, NO_DATA } from '../../utils/formatters';
 import {
   Activity,
   Radio,
@@ -263,10 +263,10 @@ export const ServiceOverviewTab: React.FC = () => {
             <Activity className="w-3.5 h-3.5 text-cyan-500" />
           </div>
           <div className="text-xl font-bold font-mono text-slate-900 dark:text-white mt-1">
-            {formatRps(service?.throughputRps ?? (service?.metrics?.throughput?.reqPerSecond ?? 0))}
+            {formatRps(service?.throughputRps)}
           </div>
           <div className="text-[10px] text-slate-500 dark:text-slate-400 font-mono mt-0.5">
-            Total: {formatNumber(service?.reqTotal ?? (service?.metrics?.throughput?.reqTotal ?? 0))} req
+            Total: {formatNumber(service?.reqTotal)} req
           </div>
         </div>
 
@@ -277,7 +277,7 @@ export const ServiceOverviewTab: React.FC = () => {
             <Clock className="w-3.5 h-3.5 text-emerald-500" />
           </div>
           <div className="text-xl font-bold font-mono text-emerald-600 dark:text-emerald-400 mt-1">
-            {Math.round(service?.latencyP50Ms ?? (service?.metrics?.latency?.p50Ms ?? 0))} ms
+            {formatLatency(service?.latencyP50Ms)}
           </div>
           <div className="text-[10px] text-slate-500 dark:text-slate-400 font-mono mt-0.5">
             Median Response
@@ -291,10 +291,10 @@ export const ServiceOverviewTab: React.FC = () => {
             <Zap className="w-3.5 h-3.5 text-amber-500" />
           </div>
           <div className="text-xl font-bold font-mono text-slate-900 dark:text-white mt-1">
-            {Math.round(service?.latencyP99Ms ?? (service?.metrics?.latency?.p99Ms ?? 0))} ms
+            {formatLatency(service?.latencyP99Ms)}
           </div>
           <div className="text-[10px] text-slate-500 dark:text-slate-400 font-mono mt-0.5">
-            p95: {Math.round(service?.latencyP95Ms ?? (service?.metrics?.latency?.p95Ms ?? 0))} ms
+            p95: {formatLatency(service?.latencyP95Ms)}
           </div>
         </div>
 
@@ -307,10 +307,10 @@ export const ServiceOverviewTab: React.FC = () => {
           <div className={`text-xl font-bold font-mono mt-1 ${
             (service?.errorRatePercent || 0) > 1 ? 'text-rose-500' : 'text-slate-900 dark:text-white'
           }`}>
-            {(service?.errorRatePercent ?? (service?.metrics?.errorRate?.percent ?? 0)).toFixed(2)}%
+            {formatPercent(service?.errorRatePercent)}
           </div>
           <div className="text-[10px] text-slate-500 dark:text-slate-400 font-mono mt-0.5">
-            5xx: {service?.total5xx ?? 0} &bull; 4xx: {service?.total4xx ?? 0}
+            5xx: {formatNumber(service?.total5xx)} &bull; 4xx: {formatNumber(service?.total4xx)}
           </div>
         </div>
 
@@ -321,10 +321,10 @@ export const ServiceOverviewTab: React.FC = () => {
             <Database className="w-3.5 h-3.5 text-purple-500" />
           </div>
           <div className="text-xl font-bold font-mono text-slate-900 dark:text-white mt-1">
-            {service?.memoryRssMb ? `${service.memoryRssMb.toFixed(1)} MB` : '0 MB'}
+            {service?.memoryRssMb != null ? `${service.memoryRssMb.toFixed(1)} MB` : NO_DATA}
           </div>
           <div className="text-[10px] text-slate-500 dark:text-slate-400 font-mono mt-0.5">
-            CPU: {(service?.cpuPercent || 0).toFixed(1)}%
+            CPU: {formatPercent(service?.cpuPercent, 1)}
           </div>
         </div>
 
@@ -610,7 +610,7 @@ export const ServiceOverviewTab: React.FC = () => {
             <div className="text-right font-mono">
               <span className="text-xs text-slate-400 block">Current</span>
               <span className="text-sm font-bold text-cyan-600 dark:text-cyan-400">
-                {formatRps(service?.throughputRps ?? (service?.metrics?.throughput?.reqPerSecond ?? 0))}
+                {formatRps(service?.throughputRps)}
               </span>
             </div>
           </div>
@@ -650,7 +650,7 @@ export const ServiceOverviewTab: React.FC = () => {
             <div className="text-right font-mono">
               <span className="text-xs text-slate-400 block">p95</span>
               <span className="text-sm font-bold text-amber-500">
-                {Math.round(service?.latencyP95Ms ?? (service?.metrics?.latency?.p95Ms ?? 0))} ms
+                {formatLatency(service?.latencyP95Ms)}
               </span>
             </div>
           </div>
@@ -755,7 +755,7 @@ export const ServiceOverviewTab: React.FC = () => {
             </div>
             <div className="flex justify-between pt-1.5">
               <span className="text-slate-500 dark:text-slate-400">CPU Usage Percent:</span>
-              <strong className="text-slate-900 dark:text-white">{(service?.cpuPercent || 0).toFixed(2)}%</strong>
+              <strong className="text-slate-900 dark:text-white">{formatPercent(service?.cpuPercent)}</strong>
             </div>
             <div className="flex justify-between pt-1.5">
               <span className="text-slate-500 dark:text-slate-400">Open File Descriptors:</span>

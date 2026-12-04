@@ -1,4 +1,5 @@
 import React, { useState, useMemo } from "react";
+import { formatPercent } from '../../utils/formatters';
 import {
   FolderKanban,
   RefreshCw,
@@ -229,7 +230,7 @@ export const StressTestProjectListPage: React.FC<StressTestProjectListPageProps>
                             <Cpu className="w-3 h-3" /> CPU Avg
                           </div>
                           <div className="font-bold text-slate-800 dark:text-slate-200 mt-0.5">
-                            {project.aggregateMetrics.avgCpuPercent}%
+                            {formatPercent(project.aggregateMetrics.avgCpuPercent, 1)}
                           </div>
                         </div>
                         <div className="p-2 rounded bg-slate-50 dark:bg-slate-900/30">
@@ -237,7 +238,7 @@ export const StressTestProjectListPage: React.FC<StressTestProjectListPageProps>
                             <Activity className="w-3 h-3" /> RAM Used
                           </div>
                           <div className="font-bold text-slate-800 dark:text-slate-200 mt-0.5">
-                            {project.aggregateMetrics.memoryUsedPercent}%
+                            {formatPercent(project.aggregateMetrics.memoryUsedPercent, 1)}
                           </div>
                         </div>
                         <div className="p-2 rounded bg-slate-50 dark:bg-slate-900/30">
@@ -245,7 +246,7 @@ export const StressTestProjectListPage: React.FC<StressTestProjectListPageProps>
                             <HardDrive className="w-3 h-3" /> Disk Used
                           </div>
                           <div className="font-bold text-slate-800 dark:text-slate-200 mt-0.5">
-                            {project.aggregateMetrics.diskUsedPercent}%
+                            {formatPercent(project.aggregateMetrics.diskUsedPercent, 1)}
                           </div>
                         </div>
                       </div>

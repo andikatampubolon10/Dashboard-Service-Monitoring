@@ -14,7 +14,7 @@ require('dotenv').config();
 
 const fs = require('fs');
 const path = require('path');
-const { query, executeSql } = require('../database/db');
+const { query, executeSql, upsert } = require('../database/db');
 
 const STORAGE_FILE = path.join(__dirname, '../../data/registered_servers.json');
 
@@ -69,7 +69,7 @@ async function loadServersFromDb() {
       return [...SERVERS, ...CUSTOM_SERVERS];
     }
   } catch (err) {
-    console.warn('[servers.config] Failed to fetch servers from MySQL, using local cache:', err.message);
+    console.warn('[servers.config] Failed to fetch servers from the database, using local cache:', err.message);
   }
 
   // The JSON backup is loaded once at module init. Re-reading it here would
@@ -143,7 +143,7 @@ function getServerById(id) {
  */
 async function getServerByIdAsync(id) {
   try {
-    const res = await query('SELECT * FROM registered_servers WHERE id = ?', [id]);
+    const res = await executeSql('SELECT * FROM registered_servers WHERE id = ?', [id]);
     if (res.rows && res.rows[0]) {
       return mapServerRow(res.rows[0]);
     }
@@ -167,47 +167,25 @@ async function registerServer(server) {
   }
 
   try {
-    await query(
-      `INSERT INTO registered_servers (
-        id, project_id, name, display_name, description, host, port, env, region,
-        is_custom, spec, service_ids, databases_json, ssh, colocation, created_at, updated_at
-      ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, NOW(), NOW())
-      ON DUPLICATE KEY UPDATE
-        project_id = VALUES(project_id),
-        name = VALUES(name),
-        display_name = VALUES(display_name),
-        description = VALUES(description),
-        host = VALUES(host),
-        port = VALUES(port),
-        env = VALUES(env),
-        region = VALUES(region),
-        is_custom = VALUES(is_custom),
-        spec = VALUES(spec),
-        service_ids = VALUES(service_ids),
-        databases_json = VALUES(databases_json),
-        ssh = VALUES(ssh),
-        colocation = VALUES(colocation),
-        updated_at = NOW()`,
-      [
-        server.id,
-        server.projectId || null,
-        server.name,
-        server.displayName || server.name,
-        server.description || '',
-        server.host,
-        server.port || 22,
-        server.env || 'PRODUCTION',
-        server.region || 'jakarta-idc',
-        server.isCustom !== false ? 1 : 0,
-        JSON.stringify(server.spec || {}),
-        JSON.stringify(server.serviceIds || []),
-        JSON.stringify(server.databases || []),
-        JSON.stringify(server.ssh || null),
-        JSON.stringify(server.colocation || {}),
-      ]
-    );
+    await upsert('registered_servers', {
+      id: server.id,
+      project_id: server.projectId || null,
+      name: server.name,
+      display_name: server.displayName || server.name,
+      description: server.description || '',
+      host: server.host,
+      port: server.port || 22,
+      env: server.env || 'PRODUCTION',
+      region: server.region || 'jakarta-idc',
+      is_custom: server.isCustom !== false,
+      spec: JSON.stringify(server.spec || {}),
+      service_ids: JSON.stringify(server.serviceIds || []),
+      databases_json: JSON.stringify(server.databases || []),
+      ssh: JSON.stringify(server.ssh || null),
+      colocation: JSON.stringify(server.colocation || {}),
+    });
   } catch (err) {
-    console.error(`[servers.config] Failed to persist server ${server.id} to MySQL:`, err.message);
+    console.error(`[servers.config] Failed to persist server ${server.id} to the database:`, err.message);
   }
 
   syncToLocalJsonBackup();
@@ -221,9 +199,9 @@ async function registerServer(server) {
  */
 async function removeServer(id) {
   try {
-    await query('DELETE FROM registered_servers WHERE id = ?', [id]);
+    await executeSql('DELETE FROM registered_servers WHERE id = ?', [id]);
   } catch (err) {
-    console.error(`[servers.config] Failed to delete server ${id} from MySQL:`, err.message);
+    console.error(`[servers.config] Failed to delete server ${id} from the database:`, err.message);
   }
 
   const customIdx = CUSTOM_SERVERS.findIndex((s) => s.id === id);
@@ -320,7 +298,7 @@ async function updateServer(id, updates) {
       ]
     );
   } catch (err) {
-    console.error(`[servers.config] Failed to update server ${id} in MySQL:`, err.message);
+    console.error(`[servers.config] Failed to update server ${id} in the database:`, err.message);
   }
 
   syncToLocalJsonBackup();

@@ -1,4 +1,5 @@
 import React from 'react';
+import { formatLatency } from '../../utils/formatters';
 import { ServiceRequest } from '../../types';
 import { Modal } from '../common/Modal';
 import { getStatusCodeColor } from '../../utils/statusColors';
@@ -14,7 +15,7 @@ export const RequestDetail: React.FC<RequestDetailProps> = ({ request, isOpen, o
   if (!request) return null;
 
   const handleCopyTrace = () => {
-    navigator.clipboard.writeText(request.traceId);
+    navigator.clipboard.writeText(request.traceId ?? request.id);
   };
 
   const statusColor = getStatusCodeColor(request.statusCode);
@@ -50,7 +51,7 @@ export const RequestDetail: React.FC<RequestDetailProps> = ({ request, isOpen, o
           <div className="p-3 bg-slate-50 dark:bg-slate-950 rounded-xl border border-slate-200 dark:border-slate-800">
             <span className="text-slate-400 text-[10px] uppercase">Total Duration</span>
             <div className="text-base font-bold text-slate-900 dark:text-white mt-0.5">
-              {request.durationMs.toFixed(1)} ms
+              {formatLatency(request.durationMs)}
             </div>
           </div>
           <div className="p-3 bg-slate-50 dark:bg-slate-950 rounded-xl border border-slate-200 dark:border-slate-800">

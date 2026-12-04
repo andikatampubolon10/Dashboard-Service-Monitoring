@@ -17,10 +17,10 @@ export const ServiceLogsTab: React.FC = () => {
       <div className="flex items-center justify-between">
         <div>
           <h2 className="text-base font-bold text-slate-900 dark:text-white">
-            Scoped Real-Time Log Stream for {id}
+            Log collector
           </h2>
           <p className="text-xs text-slate-500 dark:text-slate-400">
-            Real-time log stream filtered for this microservice with search and level filters
+            Hasil scrape /metrics terakhir untuk service ini. Log aplikasi belum diintegrasikan ke dashboard.
           </p>
         </div>
       </div>

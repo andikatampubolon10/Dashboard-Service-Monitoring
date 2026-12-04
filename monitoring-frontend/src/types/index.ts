@@ -24,16 +24,16 @@ export interface Server {
   ip: string;
   env?: 'PRODUCTION' | 'STAGING' | 'DEVELOPMENT' | string;
   status: 'healthy' | 'warning' | 'degraded' | 'critical' | 'offline';
-  os: string;
+  os: string | null;
   region: string;
-  uptime: string;
-  cpuUsagePercent: number;
-  memoryUsedBytes: number;
-  memoryTotalBytes: number;
-  diskUsedBytes: number;
-  diskTotalBytes: number;
-  networkInBytesPerSec: number;
-  networkOutBytesPerSec: number;
+  uptime: string | null;
+  cpuUsagePercent: number | null;
+  memoryUsedBytes: number | null;
+  memoryTotalBytes: number | null;
+  diskUsedBytes: number | null;
+  diskTotalBytes: number | null;
+  networkInBytesPerSec: number | null;
+  networkOutBytesPerSec: number | null;
   hostedServices: string[];
   
   // Placement & Allocation Rules properties
@@ -204,13 +204,13 @@ export interface Project {
   downServicesCount: number;
   status: 'HEALTHY' | 'DEGRADED' | 'CRITICAL';
   aggregateMetrics?: {
-    avgCpuPercent: number;
+    avgCpuPercent: number | null;
     totalMemoryMb: number;
     usedMemoryMb: number;
-    memoryUsedPercent: number;
+    memoryUsedPercent: number | null;
     totalDiskGb: number;
     usedDiskGb: number;
-    diskUsedPercent: number;
+    diskUsedPercent: number | null;
   };
   servers?: Server[];
 }
@@ -273,8 +273,8 @@ export interface ServerDetail extends Server {
   diskIopsHistory: { timestamp: string; read: number; write: number }[];
   networkHistory: { timestamp: string; in: number; out: number }[];
   uptimeHistory?: ServerUptimePoint[];
-  processesCount: number;
-  kernelVersion: string;
+  processesCount: number | null;
+  kernelVersion: string | null;
 }
 
 export interface DiscoveredService {
@@ -399,17 +399,17 @@ export interface Service {
   env?: 'PRODUCTION' | 'STAGING' | 'DEVELOPMENT' | string;
   status: 'healthy' | 'warning' | 'degraded' | 'critical' | 'offline';
   serverId: string;
-  throughputRps: number;
-  errorCount: number;
-  errorRatePercent: number;
-  latencyP50Ms: number;
-  latencyP90Ms: number;
-  latencyP95Ms: number;
-  latencyP99Ms: number;
-  uptimePercent: number;
+  throughputRps: number | null;
+  errorCount: number | null;
+  errorRatePercent: number | null;
+  latencyP50Ms: number | null;
+  latencyP90Ms: number | null;
+  latencyP95Ms: number | null;
+  latencyP99Ms: number | null;
+  uptimePercent: number | null;
   instancesCount: number;
   category: 'core' | 'gateway' | 'billing' | 'identity' | 'messaging' | 'storage';
-  version?: string;
+  version?: string | null;
   uptime?: string;
   host?: string;
 
@@ -421,14 +421,14 @@ export interface Service {
   lastScrapedAt?: string | null;
   scrapeLatencyMs?: number | null;
   error?: string | null;
-  cpuPercent?: number;
-  memoryRssMb?: number;
+  cpuPercent?: number | null;
+  memoryRssMb?: number | null;
   memoryHeapUsedMb?: number;
   memoryHeapTotalMb?: number;
-  latencyAvgMs?: number;
-  reqTotal?: number;
-  total5xx?: number;
-  total4xx?: number;
+  latencyAvgMs?: number | null;
+  reqTotal?: number | null;
+  total5xx?: number | null;
+  total4xx?: number | null;
   openFds?: number;
   activeConnections?: number;
   serverName?: string;
@@ -450,9 +450,9 @@ export interface Service {
 export interface ServiceDetail extends Service {
   serverName: string;
   endpointsCount: number;
-  lastDeployment: string;
-  gitCommit: string;
-  version: string;
+  lastDeployment: string | null;
+  gitCommit: string | null;
+  version: string | null;
 
   // Real backend databases
   databases?: Array<{
@@ -470,7 +470,7 @@ export interface ServiceDetail extends Service {
   // Metrics breakdown directly from /api/services/:id
   metrics?: {
     throughput?: { reqPerSecond?: number; reqTotal?: number; deltaRequests?: number };
-    latency?: { avgMs?: number; p50Ms?: number; p95Ms?: number; p99Ms?: number; totalObservations?: number };
+    latency?: { avgMs?: number; p50Ms?: number; p90Ms?: number; p95Ms?: number; p99Ms?: number; totalObservations?: number };
     errorRate?: { percent?: number; total5xx?: number; total4xx?: number; delta5xx?: number; delta4xx?: number };
     connections?: { openFds?: number; activeSseSessions?: number; activeWsConnections?: number; activeSessions?: number; goGoroutines?: number };
     cpu?: { usagePercent?: number };
@@ -483,19 +483,21 @@ export interface ServiceDetail extends Service {
 // 3. Request Telemetry & Trace
 export interface ServiceRequest {
   id: string;
-  traceId: string;
+  traceId?: string;
   serviceId: string;
   serviceName: string;
   method: HttpMethod | string;
   path: string;
   statusCode: number;
   status?: number | string;
-  durationMs: number;
-  latencyMs?: number;
+  durationMs: number | null;
+  latencyMs?: number | null;
   timestamp: string;
   time?: string;
-  clientIp: string;
-  client?: string;
+  clientIp: string | null;
+  client?: string | null;
+  /** Requests aggregated in this row (one row per route per scrape interval). */
+  count?: number;
   userAgent?: string;
   requestHeaders?: Record<string, string>;
   responseHeaders?: Record<string, string>;
@@ -632,9 +634,9 @@ export interface DependencyNode {
   name: string;
   type: 'service' | 'database' | 'external_api' | 'queue';
   status: 'healthy' | 'degraded' | 'critical';
-  rps: number;
-  latencyMs: number;
-  errorRatePercent: number;
+  rps: number | null;
+  latencyMs: number | null;
+  errorRatePercent: number | null;
   x?: number;
   y?: number;
 }
@@ -644,9 +646,9 @@ export interface DependencyEdge {
   source: string;
   target: string;
   protocol: 'HTTP' | 'HTTPS' | 'gRPC' | 'TCP' | 'AMQP' | 'WebSocket' | 'Kafka';
-  rps: number;
-  latencyMs: number;
-  errorRatePercent: number;
+  rps: number | null;
+  latencyMs: number | null;
+  errorRatePercent: number | null;
 }
 
 export interface DependencyGraphData {
@@ -676,8 +678,8 @@ export interface OverviewMetrics {
   totalErrors: number;
   errorRatePercent: number;
   errorRateDeltaPercent: number;
-  latencyP50Ms: number;
-  latencyP90Ms: number;
+  latencyP50Ms: number | null;
+  latencyP90Ms: number | null;
   latencyP95Ms: number;
   latencyP99Ms: number;
   activeAlertsCount: number;

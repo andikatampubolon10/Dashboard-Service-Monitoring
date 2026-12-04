@@ -149,24 +149,30 @@ router.get('/', (req, res) => {
       metricsUrl: `${service.url}${service.metricsPath}`,
       stack: service.stack,
       status,
-      serverId: service.serverId || (service.url?.includes('34.101.122.171') ? 'server-node-34-101-122-171' : service.url?.includes('34.101.207.115') ? 'server-node-34-101-207-115' : null),
+      serverId: service.serverId || null,
       serverName: service.serverName || (service.isRemote ? 'Remote Server' : 'Server Host'),
       serverHost: service.serverHost || (service.isRemote ? (service.url?.split('://')[1]?.split(':')[0] || 'remote') : 'localhost'),
       isRemote: Boolean(service.isRemote),
       lastScrapedAt: latest?.timestamp || null,
       scrapeLatencyMs: latest?.scrapeLatencyMs || null,
       error: latest?.error || null,
-      // Summary metrics for the services table
-      summary: latest
+      // Summary metrics for the services table. Only a successful scrape carries measured
+      // values; a DOWN snapshot holds the collector's zero defaults, so it yields null.
+      summary: latest && latest.status === 'UP' && latest.metrics
         ? {
-          reqPerSecond: latest.metrics.throughput?.reqPerSecond ?? 0,
-          reqTotal: latest.metrics.throughput?.reqTotal ?? 0,
-          errorRatePercent: latest.metrics.errorRate?.percent ?? 0,
+          reqPerSecond: latest.metrics.throughput?.reqPerSecond ?? null,
+          reqTotal: latest.metrics.throughput?.reqTotal ?? null,
+          errorRatePercent: latest.metrics.errorRate?.percent ?? null,
+          total5xx: latest.metrics.errorRate?.total5xx ?? null,
+          total4xx: latest.metrics.errorRate?.total4xx ?? null,
           errorCount: (latest.metrics.errorRate?.total5xx ?? 0) + (latest.metrics.errorRate?.total4xx ?? 0),
-          p95LatencyMs: latest.metrics.latency?.p95Ms ?? latest.metrics.latency?.p99Ms ?? 0,
-          p99LatencyMs: latest.metrics.latency?.p99Ms ?? 0,
-          cpuPercent: latest.metrics.cpu?.usagePercent ?? 0,
-          memoryRssMb: latest.metrics.memory?.rssMb ?? 0,
+          p50LatencyMs: latest.metrics.latency?.p50Ms ?? null,
+          p90LatencyMs: latest.metrics.latency?.p90Ms ?? null,
+          p95LatencyMs: latest.metrics.latency?.p95Ms ?? null,
+          p99LatencyMs: latest.metrics.latency?.p99Ms ?? null,
+          avgLatencyMs: latest.metrics.latency?.avgMs ?? null,
+          cpuPercent: latest.metrics.cpu?.usagePercent ?? null,
+          memoryRssMb: latest.metrics.memory?.rssMb ?? null,
         }
         : null,
     };

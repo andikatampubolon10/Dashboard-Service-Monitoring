@@ -1,4 +1,5 @@
 import React, { useState, useEffect } from 'react';
+import { formatPercent } from '../../utils/formatters';
 import { useParams, Link, useNavigate } from 'react-router-dom';
 import {
   FolderKanban,
@@ -265,7 +266,7 @@ export const ProjectDetailPage: React.FC = () => {
             <span>Rata-Rata CPU</span>
           </div>
           <div className="mt-1 text-xl font-bold text-slate-900 dark:text-white">
-            {project.aggregateMetrics?.avgCpuPercent || 0}%
+            {formatPercent(project.aggregateMetrics?.avgCpuPercent, 1)}
           </div>
           <div className="text-[10px] text-slate-400 mt-0.5">Beban semua host</div>
         </div>
@@ -276,11 +277,12 @@ export const ProjectDetailPage: React.FC = () => {
             <span>Alokasi RAM</span>
           </div>
           <div className="mt-1 text-xl font-bold text-slate-900 dark:text-white">
-            {project.aggregateMetrics?.memoryUsedPercent || 0}%
+            {formatPercent(project.aggregateMetrics?.memoryUsedPercent, 1)}
           </div>
           <div className="text-[10px] text-slate-400 mt-0.5">
-            {project.aggregateMetrics ? Math.round(project.aggregateMetrics.usedMemoryMb / 1024) : 0} GB /{' '}
-            {project.aggregateMetrics ? Math.round(project.aggregateMetrics.totalMemoryMb / 1024) : 0} GB
+            {project.aggregateMetrics?.totalMemoryMb
+              ? `${Math.round(project.aggregateMetrics.usedMemoryMb / 1024)} GB / ${Math.round(project.aggregateMetrics.totalMemoryMb / 1024)} GB`
+              : 'Belum ada data host'}
           </div>
         </div>
 
@@ -290,10 +292,12 @@ export const ProjectDetailPage: React.FC = () => {
             <span>Alokasi Disk</span>
           </div>
           <div className="mt-1 text-xl font-bold text-slate-900 dark:text-white">
-            {project.aggregateMetrics?.diskUsedPercent || 0}%
+            {formatPercent(project.aggregateMetrics?.diskUsedPercent, 1)}
           </div>
           <div className="text-[10px] text-slate-400 mt-0.5">
-            {project.aggregateMetrics?.usedDiskGb || 0} GB / {project.aggregateMetrics?.totalDiskGb || 0} GB
+            {project.aggregateMetrics?.totalDiskGb
+              ? `${project.aggregateMetrics.usedDiskGb} GB / ${project.aggregateMetrics.totalDiskGb} GB`
+              : 'Belum ada data host'}
           </div>
         </div>
       </div>

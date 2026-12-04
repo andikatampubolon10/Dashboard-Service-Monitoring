@@ -1,4 +1,5 @@
 import React, { useState, useMemo, useEffect } from 'react';
+import { NO_DATA, usedPercent } from '../../utils/formatters';
 import { useParams, Link } from 'react-router-dom';
 import { ErrorState } from '../../components/common/ErrorState';
 import { TableSkeleton } from '../../components/common/LoadingSkeleton';
@@ -76,9 +77,9 @@ export const ServerListPage: React.FC = () => {
           stack: svc.stack || foundInAll?.stack || 'nodejs',
           description: svc.description || foundInAll?.description || '',
           status: (isUp ? 'UP' : 'DOWN') as 'UP' | 'DOWN',
-          reqPerSecond: svc.reqPerSecond ?? foundInAll?.throughputRps ?? 0,
-          errorRatePercent: svc.errorRatePercent ?? foundInAll?.errorRatePercent ?? 0,
-          p99LatencyMs: svc.p99LatencyMs ?? foundInAll?.latencyP99Ms ?? 0,
+          reqPerSecond: svc.reqPerSecond ?? foundInAll?.throughputRps ?? null,
+          errorRatePercent: svc.errorRatePercent ?? foundInAll?.errorRatePercent ?? null,
+          p99LatencyMs: svc.p99LatencyMs ?? foundInAll?.latencyP99Ms ?? null,
           version: foundInAll?.version || 'v1.0.0',
         };
       });
@@ -98,9 +99,9 @@ export const ServerListPage: React.FC = () => {
           stack: s.stack || 'nodejs',
           description: s.description || '',
           status: (isUp ? 'UP' : 'DOWN') as 'UP' | 'DOWN',
-          reqPerSecond: s.throughputRps ?? 0,
-          errorRatePercent: s.errorRatePercent ?? 0,
-          p99LatencyMs: s.latencyP99Ms ?? 0,
+          reqPerSecond: s.throughputRps ?? null,
+          errorRatePercent: s.errorRatePercent ?? null,
+          p99LatencyMs: s.latencyP99Ms ?? null,
           version: s.version || 'v1.0.0',
         };
       });
@@ -115,9 +116,9 @@ export const ServerListPage: React.FC = () => {
         stack: found?.stack || 'nodejs',
         description: found?.description || 'Microservice container',
         status: (isUp ? 'UP' : 'DOWN') as 'UP' | 'DOWN',
-        reqPerSecond: found?.throughputRps ?? 0,
-        errorRatePercent: found?.errorRatePercent ?? 0,
-        p99LatencyMs: found?.latencyP99Ms ?? 0,
+        reqPerSecond: found?.throughputRps ?? null,
+        errorRatePercent: found?.errorRatePercent ?? null,
+        p99LatencyMs: found?.latencyP99Ms ?? null,
         version: found?.version || 'v1.0.0',
       };
     });
@@ -493,8 +494,12 @@ export const ServerListPage: React.FC = () => {
       let valB: string | number = (b as unknown as Record<string, string | number>)[sortKey] ?? '';
 
       if (sortKey === 'memory') {
-        valA = a.memoryTotalBytes > 0 ? (a.memoryUsedBytes / a.memoryTotalBytes) * 100 : 0;
-        valB = b.memoryTotalBytes > 0 ? (b.memoryUsedBytes / b.memoryTotalBytes) * 100 : 0;
+        // Unmeasured servers sort below measured ones
+        valA = usedPercent(a.memoryUsedBytes, a.memoryTotalBytes) ?? -1;
+        valB = usedPercent(b.memoryUsedBytes, b.memoryTotalBytes) ?? -1;
+      } else if (sortKey === 'cpuUsagePercent') {
+        valA = a.cpuUsagePercent ?? -1;
+        valB = b.cpuUsagePercent ?? -1;
       } else if (sortKey === 'services') {
         valA = a.hostedServices.length;
         valB = b.hostedServices.length;
@@ -719,9 +724,8 @@ export const ServerListPage: React.FC = () => {
               </thead>
               <tbody className="divide-y divide-slate-100 dark:divide-slate-800/60 text-xs font-mono">
                 {filteredServers.map((server) => {
-                  const memPercent = Math.round(
-                    (server.memoryUsedBytes / (server.memoryTotalBytes || 1)) * 100
-                  );
+                  const memPercent = usedPercent(server.memoryUsedBytes, server.memoryTotalBytes);
+                  const cpuPercent = server.cpuUsagePercent;
                   const isCritical = server.status === 'critical';
                   const isDegraded = server.status === 'degraded' || server.status === 'warning';
                   const maxCap = server.maxCapacity || 4;
@@ -816,17 +820,22 @@ export const ServerListPage: React.FC = () => {
                             <div className="w-20 sm:w-28 bg-slate-100 dark:bg-slate-800/80 h-1.5 rounded-full overflow-hidden shrink-0">
                               <div
                                 className={`h-full rounded-full ${
-                                  server.cpuUsagePercent >= 80
+                                  cpuPercent == null
+                                    ? ''
+                                    : cpuPercent >= 80
                                     ? 'bg-rose-500'
-                                    : server.cpuUsagePercent >= 60
+                                    : cpuPercent >= 60
                                     ? 'bg-amber-500'
                                     : 'bg-emerald-500 dark:bg-emerald-400'
                                 }`}
-                                style={{ width: `${server.cpuUsagePercent}%` }}
+                                style={{ width: `${cpuPercent ?? 0}%` }}
                               />
                             </div>
-                            <span className="text-slate-800 dark:text-slate-200 font-bold w-10">
-                              {server.cpuUsagePercent}%
+                            <span
+                              className="text-slate-800 dark:text-slate-200 font-bold w-10"
+                              title={cpuPercent == null ? 'node_exporter tidak terjangkau' : undefined}
+                            >
+                              {cpuPercent == null ? NO_DATA : `${cpuPercent}%`}
                             </span>
                           </div>
                         </td>
@@ -837,17 +846,22 @@ export const ServerListPage: React.FC = () => {
                             <div className="w-20 sm:w-28 bg-slate-100 dark:bg-slate-800/80 h-1.5 rounded-full overflow-hidden shrink-0">
                               <div
                                 className={`h-full rounded-full ${
-                                  memPercent >= 85
+                                  memPercent == null
+                                    ? ''
+                                    : memPercent >= 85
                                     ? 'bg-rose-500'
                                     : memPercent >= 70
                                     ? 'bg-amber-500'
                                     : 'bg-emerald-500 dark:bg-emerald-400'
                                 }`}
-                                style={{ width: `${memPercent}%` }}
+                                style={{ width: `${memPercent ?? 0}%` }}
                               />
                             </div>
-                            <span className="text-slate-800 dark:text-slate-200 font-bold w-10">
-                              {memPercent}%
+                            <span
+                              className="text-slate-800 dark:text-slate-200 font-bold w-10"
+                              title={memPercent == null ? 'node_exporter tidak terjangkau' : undefined}
+                            >
+                              {memPercent == null ? NO_DATA : `${memPercent}%`}
                             </span>
                           </div>
                         </td>
@@ -873,7 +887,7 @@ export const ServerListPage: React.FC = () => {
 
                         {/* Uptime */}
                         <td className="py-4 px-5 text-slate-600 dark:text-slate-400">
-                          {server.uptime}
+                          {server.uptime ?? NO_DATA}
                         </td>
 
                         {/* Actions Column (Edit & Delete) */}
@@ -1003,14 +1017,14 @@ export const ServerListPage: React.FC = () => {
                                             <td className="py-3 px-3 font-mono">
                                               <span
                                                 className={
-                                                  svc.errorRatePercent > 1
+                                                  (svc.errorRatePercent ?? 0) > 1
                                                     ? 'text-rose-500 font-bold'
                                                     : 'text-slate-600 dark:text-slate-300'
                                                 }
                                               >
                                                 {svc.errorRatePercent !== undefined && svc.errorRatePercent !== null
                                                   ? `${svc.errorRatePercent}%`
-                                                  : '0%'}
+                                                  : NO_DATA}
                                               </span>
                                             </td>
                                             <td className="py-3 px-4 text-right">

@@ -22,6 +22,7 @@ import { Segmented } from '../components/common/Segmented';
 import { QuickAddServerModal } from '../components/common/QuickAddServerModal';
 import { QuickCreateProjectModal } from '../components/common/QuickCreateProjectModal';
 import { AttentionCenter } from '../components/dashboard/AttentionCenter';
+import { NO_DATA, usedPercent } from '../utils/formatters';
 
 export const OverviewPage: React.FC = () => {
   const navigate = useNavigate();
@@ -159,6 +160,7 @@ export const OverviewPage: React.FC = () => {
     let totalDbs = 0;
     let upDbs = 0;
     let totalCpuSum = 0;
+    let cpuSamples = 0;
     let criticalDiskCount = 0;
 
     for (const s of filteredServers) {
@@ -167,14 +169,18 @@ export const OverviewPage: React.FC = () => {
       upDbs += dbs.filter((d) => d.status === 'UP').length;
 
       const sys = s.system;
-      const cpu = sys?.cpu?.usagePercent ?? s.cpuUsagePercent ?? 0;
-      totalCpuSum += cpu;
+      // Average only servers whose node_exporter actually reported CPU.
+      const cpu = sys?.cpu?.usagePercent ?? s.cpuUsagePercent;
+      if (cpu != null) {
+        totalCpuSum += cpu;
+        cpuSamples++;
+      }
 
       const diskPct = sys?.disk?.usedPercent ?? 0;
       if (diskPct >= 85) criticalDiskCount++;
     }
 
-    const avgCpu = totalNodes > 0 ? parseFloat((totalCpuSum / totalNodes).toFixed(1)) : 0;
+    const avgCpu: number | null = cpuSamples > 0 ? parseFloat((totalCpuSum / cpuSamples).toFixed(1)) : null;
 
     return {
       totalProjects,
@@ -265,7 +271,7 @@ export const OverviewPage: React.FC = () => {
           <span className="rounded-full bg-black/15 px-4 py-2">
             Database {fleetKpis.upDbs}/{fleetKpis.totalDbs} terhubung
           </span>
-          <span className="rounded-full bg-black/15 px-4 py-2">Rata-rata CPU {fleetKpis.avgCpu}%</span>
+          <span className="rounded-full bg-black/15 px-4 py-2">{fleetKpis.avgCpu == null ? `Rata-rata CPU ${NO_DATA}` : `Rata-rata CPU ${fleetKpis.avgCpu}%`}</span>
           {fleetKpis.criticalDiskCount > 0 && (
             <span className="rounded-full bg-white px-4 py-2 text-orange-800">
               {fleetKpis.criticalDiskCount} server disk ≥ 85%
@@ -380,13 +386,9 @@ export const OverviewPage: React.FC = () => {
           <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
             {filteredServers.map((srv: ServerType) => {
               const sys = srv.system;
-              const cpuPct = sys?.cpu?.usagePercent ?? srv.cpuUsagePercent ?? 0;
-              const memUsedMb = sys?.memory?.usedMb ?? (srv.memoryUsedBytes ?? 0) / (1024 * 1024);
-              const memTotalMb = sys?.memory?.totalMb ?? (srv.memoryTotalBytes ?? 0) / (1024 * 1024);
-              const memPct = sys?.memory?.usedPercent ?? Math.round((memUsedMb / (memTotalMb || 1)) * 100);
-              const diskUsedGb = sys?.disk?.usedGb ?? (srv.diskUsedBytes ?? 0) / (1024 * 1024 * 1024);
-              const diskTotalGb = sys?.disk?.totalGb ?? (srv.diskTotalBytes ?? 0) / (1024 * 1024 * 1024);
-              const diskPct = sys?.disk?.usedPercent ?? Math.round((diskUsedGb / (diskTotalGb || 1)) * 100);
+              const cpuPct = sys?.cpu?.usagePercent ?? srv.cpuUsagePercent ?? null;
+              const memPct = sys?.memory?.usedPercent ?? usedPercent(srv.memoryUsedBytes, srv.memoryTotalBytes);
+              const diskPct = sys?.disk?.usedPercent ?? usedPercent(srv.diskUsedBytes, srv.diskTotalBytes);
 
               return (
                 <Link
@@ -398,7 +400,7 @@ export const OverviewPage: React.FC = () => {
                     <div className="min-w-0">
                       <h3 className="truncate text-lg font-bold text-ink">{srv.displayName || srv.name}</h3>
                       <p className="mt-0.5 truncate text-sm text-muted">
-                        {srv.host} · {srv.region || 'jakarta-idc'} · {formatEnv(srv.env)}
+                        {[srv.host, srv.region, formatEnv(srv.env)].filter(Boolean).join(' · ')}
                       </p>
                     </div>
                     <StatusBadge status={srv.status} />
@@ -588,14 +590,15 @@ const EmptyCard: React.FC<{ text: string }> = ({ text }) => (
 );
 
 /** Label, value and a thin bar; turns amber/red as usage climbs. */
-const UsageMeter: React.FC<{ label: string; percent: number }> = ({ label, percent }) => {
-  const pct = Number.isFinite(percent) ? Math.max(0, Math.min(percent, 100)) : 0;
-  const bar = pct >= 90 ? 'bg-rose-500' : pct >= 75 ? 'bg-amber-500' : 'bg-emerald-500';
+const UsageMeter: React.FC<{ label: string; percent: number | null }> = ({ label, percent }) => {
+  const known = percent != null && Number.isFinite(percent);
+  const pct = known ? Math.max(0, Math.min(percent as number, 100)) : 0;
+  const bar = !known ? '' : pct >= 90 ? 'bg-rose-500' : pct >= 75 ? 'bg-amber-500' : 'bg-emerald-500';
   return (
-    <div>
+    <div title={known ? undefined : 'node_exporter tidak terjangkau'}>
       <div className="flex items-baseline justify-between">
         <span className="text-sm text-muted">{label}</span>
-        <span className="text-sm font-semibold tabular-nums text-ink">{pct.toFixed(0)}%</span>
+        <span className="text-sm font-semibold tabular-nums text-ink">{known ? `${pct.toFixed(0)}%` : NO_DATA}</span>
       </div>
       <div className="mt-2 h-1.5 overflow-hidden rounded-full bg-slate-100 dark:bg-slate-800">
         <div className={`h-full rounded-full ${bar}`} style={{ width: `${pct}%` }} />

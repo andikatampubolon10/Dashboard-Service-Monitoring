@@ -84,6 +84,7 @@ async function enrichProject(project, fullDetails = false) {
   let usedMemMb = 0;
   let totalDiskGb = 0;
   let usedDiskGb = 0;
+  let cpuSamples = 0; // servers whose node_exporter reported CPU
 
   for (const s of builtServers) {
     const svcs = Array.isArray(s.services) ? s.services : [];
@@ -93,7 +94,10 @@ async function enrichProject(project, fullDetails = false) {
 
     const sys = s.system;
     if (sys) {
-      if (sys.cpu?.usagePercent) totalCpu += sys.cpu.usagePercent;
+      if (typeof sys.cpu?.usagePercent === 'number') {
+        totalCpu += sys.cpu.usagePercent;
+        cpuSamples++;
+      }
       if (sys.memory?.totalMb) totalMemMb += sys.memory.totalMb;
       if (sys.memory?.usedMb) usedMemMb += sys.memory.usedMb;
       if (sys.disk?.totalGb) totalDiskGb += sys.disk.totalGb;
@@ -101,9 +105,10 @@ async function enrichProject(project, fullDetails = false) {
     }
   }
 
-  const avgCpuPercent = serverCount > 0 ? parseFloat((totalCpu / serverCount).toFixed(1)) : 0;
-  const memUsedPercent = totalMemMb > 0 ? parseFloat(((usedMemMb / totalMemMb) * 100).toFixed(1)) : 0;
-  const diskUsedPercent = totalDiskGb > 0 ? parseFloat(((usedDiskGb / totalDiskGb) * 100).toFixed(1)) : 0;
+  // null = no server in this project reported the metric (not "0% used")
+  const avgCpuPercent = cpuSamples > 0 ? parseFloat((totalCpu / cpuSamples).toFixed(1)) : null;
+  const memUsedPercent = totalMemMb > 0 ? parseFloat(((usedMemMb / totalMemMb) * 100).toFixed(1)) : null;
+  const diskUsedPercent = totalDiskGb > 0 ? parseFloat(((usedDiskGb / totalDiskGb) * 100).toFixed(1)) : null;
 
   let healthStatus = 'HEALTHY';
   if (totalServices === 0) {

@@ -53,15 +53,6 @@ function formatDisplayTime(dateInput) {
 }
 
 /**
- * Generate a random cluster internal IP (e.g. 10.0.145.106).
- */
-function getRandomClusterIp() {
-  const b = Math.floor(Math.random() * 200) + 10;
-  const c = Math.floor(Math.random() * 250) + 1;
-  return `10.0.${b}.${c}`;
-}
-
-/**
  * Initialize 14-day historical daily baseline for a service.
  * @param {string} serviceId
  */
@@ -130,36 +121,6 @@ function initHourlyStats(serviceId) {
 }
 
 /**
- * Initialize recent requests log for a service. Starts empty without fake requests.
- * @param {string} serviceId
- * @param {Array<{ method: string, path: string, status: number, avgLatencyMs: number }>} [routes]
- */
-function seedRecentRequests(serviceId, routes) {
-  if (!requestsLog.has(serviceId)) {
-    requestsLog.set(serviceId, []);
-  }
-  const reqLog = requestsLog.get(serviceId);
-  if (reqLog.length === 0 && Array.isArray(routes) && routes.length > 0) {
-    for (const r of routes) {
-      const countToSeed = Math.min(r.count || 0, 5);
-      for (let i = 0; i < countToSeed; i++) {
-        reqLog.push({
-          id: `req-${Date.now()}-${Math.random().toString(36).substring(2, 7)}`,
-          serviceId,
-          method: r.method,
-          path: r.path,
-          status: r.status,
-          latencyMs: Math.max(1, Math.round(r.avgLatencyMs || 5)),
-          client: getRandomClusterIp(),
-          time: formatDisplayTime(new Date(Date.now() - (i + 1) * 30000)),
-          timestamp: new Date(Date.now() - (i + 1) * 30000).toISOString(),
-        });
-      }
-    }
-  }
-}
-
-/**
  * Initialize an empty buffer for a service if not already present.
  * @param {string} serviceId
  */
@@ -211,36 +172,38 @@ function pushMetrics(serviceId, scrapeResult) {
 
   // Update recent requests & daily stats when service is UP
   if (scrapeResult.status === 'UP' && scrapeResult.metrics?.routes) {
-    seedRecentRequests(serviceId, scrapeResult.metrics.routes);
-
-    // Detect route increments and append to requests log
+    // Prometheus only exposes cumulative counters per route, not individual requests.
+    // Each scrape therefore records one aggregated row per route that received traffic:
+    // how many requests arrived since the previous scrape and their real average latency
+    // over that interval (delta of duration_sum / delta of count).
     const currentRoutes = scrapeResult.metrics.routes;
     const lastCounts = buf.lastRouteCounts || new Map();
     const reqLog = requestsLog.get(serviceId) || [];
+    const now = new Date();
 
     for (const r of currentRoutes) {
       const key = `${r.method}:${r.path}:${r.status}`;
-      const prevCount = lastCounts.get(key) || 0;
-      const delta = r.count - prevCount;
+      const prev = lastCounts.get(key);
+      const sumMs = (r.avgLatencyMs || 0) * (r.count || 0);
+      const delta = prev ? r.count - prev.count : 0;
 
-      if (delta > 0 && prevCount > 0) {
-        // New requests arrived on this route
-        for (let i = 0; i < Math.min(delta, 10); i++) {
-          const latency = Math.max(1, Math.round(r.avgLatencyMs + (Math.random() * 10 - 5)));
-          reqLog.unshift({
-            id: `req-${Date.now()}-${Math.random().toString(36).substring(2, 7)}`,
-            serviceId,
-            method: r.method,
-            path: r.path,
-            status: r.status,
-            latencyMs: latency,
-            client: getRandomClusterIp(),
-            time: formatDisplayTime(new Date()),
-            timestamp: new Date().toISOString(),
-          });
-        }
+      // prev missing = first observation (no baseline); delta < 0 = counter reset after restart
+      if (prev && delta > 0) {
+        const intervalAvg = (sumMs - prev.sumMs) / delta;
+        reqLog.unshift({
+          id: `req-${serviceId}-${now.getTime()}-${reqLog.length}-${key}`,
+          serviceId,
+          method: r.method,
+          path: r.path,
+          status: r.status,
+          count: delta,
+          latencyMs: Number.isFinite(intervalAvg) && intervalAvg >= 0 ? Math.round(intervalAvg * 100) / 100 : null,
+          client: null,
+          time: formatDisplayTime(now),
+          timestamp: now.toISOString(),
+        });
       }
-      lastCounts.set(key, r.count);
+      lastCounts.set(key, { count: r.count, sumMs });
     }
 
     // Keep max 500 recent requests
@@ -492,7 +455,6 @@ function getRequests(serviceId, options = {}) {
     list = list.filter(
       (r) =>
         r.path.toLowerCase().includes(search) ||
-        r.client.toLowerCase().includes(search) ||
         r.method.toLowerCase().includes(search) ||
         String(r.status).includes(search),
     );

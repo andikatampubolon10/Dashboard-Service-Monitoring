@@ -1,4 +1,5 @@
 import React, { useEffect } from 'react';
+import { NO_DATA, usedPercent } from '../../utils/formatters';
 import { useNavigate } from 'react-router-dom';
 import { Server, Service } from '../../types';
 import { X, ArrowRight, Check, AlertCircle } from 'lucide-react';
@@ -33,18 +34,23 @@ export const ServerDetailDrawer: React.FC<ServerDetailDrawerProps> = ({
 
   // Extract system metrics
   const sys = server.system;
-  const cpuPct = sys?.cpu?.usagePercent ?? server.cpuUsagePercent ?? 0;
-  const cpuCores = sys?.cpu?.cores ?? 16;
+  // Resource figures come only from node_exporter; null means "not measured" and renders as —.
+  const cpuPct: number | null = sys?.cpu?.usagePercent ?? server.cpuUsagePercent ?? null;
+  const cpuCores: number | null = sys?.cpu?.cores ?? null;
 
-  const memUsedMb = sys?.memory?.usedMb ?? (server.memoryUsedBytes / (1024 * 1024));
-  const memTotalMb = sys?.memory?.totalMb ?? (server.memoryTotalBytes / (1024 * 1024));
-  const memPct = sys?.memory?.usedPercent ?? Math.round((memUsedMb / (memTotalMb || 1)) * 100);
-  const ramUsedGb = (memUsedMb / 1024).toFixed(1);
-  const ramTotGb = (memTotalMb / 1024).toFixed(1);
+  const MB = 1024 * 1024;
+  const GB = MB * 1024;
+  const memUsedMb: number | null = sys?.memory?.usedMb ?? (server.memoryUsedBytes != null ? server.memoryUsedBytes / MB : null);
+  const memTotalMb: number | null = sys?.memory?.totalMb ?? (server.memoryTotalBytes != null ? server.memoryTotalBytes / MB : null);
+  const memPct: number | null = sys?.memory?.usedPercent ?? usedPercent(memUsedMb, memTotalMb);
+  const ramUsedGb = memUsedMb != null ? (memUsedMb / 1024).toFixed(1) : NO_DATA;
+  const ramTotGb = memTotalMb != null ? (memTotalMb / 1024).toFixed(1) : NO_DATA;
 
-  const diskUsedGb = sys?.disk?.usedGb ?? (server.diskUsedBytes / (1024 * 1024 * 1024));
-  const diskTotalGb = sys?.disk?.totalGb ?? (server.diskTotalBytes / (1024 * 1024 * 1024));
-  const diskPct = sys?.disk?.usedPercent ?? Math.round((diskUsedGb / (diskTotalGb || 1)) * 100);
+  const diskUsedGb: number | null = sys?.disk?.usedGb ?? (server.diskUsedBytes != null ? server.diskUsedBytes / GB : null);
+  const diskTotalGb: number | null = sys?.disk?.totalGb ?? (server.diskTotalBytes != null ? server.diskTotalBytes / GB : null);
+  const diskPct: number | null = sys?.disk?.usedPercent ?? usedPercent(diskUsedGb, diskTotalGb);
+  const pctText = (v: number | null) => (v == null ? NO_DATA : v.toFixed(1));
+  const barWidth = (v: number | null) => `${Math.min(v ?? 0, 100)}%`;
 
   // Extract services data
   // Combine server.servicesData or match with allServices
@@ -58,9 +64,9 @@ export const ServerDetailDrawer: React.FC<ServerDetailDrawerProps> = ({
           stack: found?.stack || 'nodejs',
           description: found?.description || '',
           status: (found?.rawStatus || (found?.status === 'healthy' ? 'UP' : 'DOWN')) as 'UP' | 'DOWN',
-          reqPerSecond: found?.throughputRps ?? 0,
-          errorRatePercent: found?.errorRatePercent ?? 0,
-          p99LatencyMs: found?.latencyP99Ms ?? 0,
+          reqPerSecond: found?.throughputRps ?? null,
+          errorRatePercent: found?.errorRatePercent ?? null,
+          p99LatencyMs: found?.latencyP99Ms ?? null,
           lastScrapedAt: null,
         };
       });
@@ -130,18 +136,18 @@ export const ServerDetailDrawer: React.FC<ServerDetailDrawerProps> = ({
                       CPU
                     </span>
                     <div className="mt-2 text-2xl font-bold font-mono text-white">
-                      {cpuPct.toFixed(1)}<span className="text-base font-normal text-slate-400">%</span>
+                      {pctText(cpuPct)}<span className="text-base font-normal text-slate-400">%</span>
                     </div>
                     <div className="text-xs text-slate-400 font-mono mt-0.5">
-                      {cpuCores} cores
+                      {cpuCores != null ? `${cpuCores} cores` : 'core tidak diketahui'}
                     </div>
                   </div>
                   <div className="w-full bg-slate-800/80 h-1 rounded-full mt-3 overflow-hidden">
                     <div
                       className={`h-full rounded-full transition-all duration-500 ${
-                        cpuPct >= 85 ? 'bg-rose-500' : cpuPct >= 65 ? 'bg-amber-500' : 'bg-emerald-400'
+                        cpuPct == null ? '' : cpuPct >= 85 ? 'bg-rose-500' : cpuPct >= 65 ? 'bg-amber-500' : 'bg-emerald-400'
                       }`}
-                      style={{ width: `${Math.min(cpuPct, 100)}%` }}
+                      style={{ width: barWidth(cpuPct) }}
                     />
                   </div>
                 </div>
@@ -153,7 +159,7 @@ export const ServerDetailDrawer: React.FC<ServerDetailDrawerProps> = ({
                       MEMORY
                     </span>
                     <div className="mt-2 text-2xl font-bold font-mono text-white">
-                      {memPct.toFixed(1)}<span className="text-base font-normal text-slate-400">%</span>
+                      {pctText(memPct)}<span className="text-base font-normal text-slate-400">%</span>
                     </div>
                     <div className="text-xs text-slate-400 font-mono mt-0.5">
                       {ramUsedGb} / {ramTotGb} GB
@@ -162,9 +168,9 @@ export const ServerDetailDrawer: React.FC<ServerDetailDrawerProps> = ({
                   <div className="w-full bg-slate-800/80 h-1 rounded-full mt-3 overflow-hidden">
                     <div
                       className={`h-full rounded-full transition-all duration-500 ${
-                        memPct >= 85 ? 'bg-rose-500' : memPct >= 70 ? 'bg-amber-500' : 'bg-emerald-400'
+                        memPct == null ? '' : memPct >= 85 ? 'bg-rose-500' : memPct >= 70 ? 'bg-amber-500' : 'bg-emerald-400'
                       }`}
-                      style={{ width: `${Math.min(memPct, 100)}%` }}
+                      style={{ width: barWidth(memPct) }}
                     />
                   </div>
                 </div>
@@ -176,18 +182,18 @@ export const ServerDetailDrawer: React.FC<ServerDetailDrawerProps> = ({
                       DISK
                     </span>
                     <div className="mt-2 text-2xl font-bold font-mono text-white">
-                      {diskPct.toFixed(1)}<span className="text-base font-normal text-slate-400">%</span>
+                      {pctText(diskPct)}<span className="text-base font-normal text-slate-400">%</span>
                     </div>
                     <div className="text-xs text-slate-400 font-mono mt-0.5">
-                      {diskUsedGb.toFixed(2)} / {diskTotalGb.toFixed(2)} GB
+                      {diskUsedGb != null ? diskUsedGb.toFixed(2) : NO_DATA} / {diskTotalGb != null ? diskTotalGb.toFixed(2) : NO_DATA} GB
                     </div>
                   </div>
                   <div className="w-full bg-slate-800/80 h-1 rounded-full mt-3 overflow-hidden">
                     <div
                       className={`h-full rounded-full transition-all duration-500 ${
-                        diskPct >= 90 ? 'bg-rose-500' : diskPct >= 75 ? 'bg-amber-500' : 'bg-emerald-400'
+                        diskPct == null ? '' : diskPct >= 90 ? 'bg-rose-500' : diskPct >= 75 ? 'bg-amber-500' : 'bg-emerald-400'
                       }`}
-                      style={{ width: `${Math.min(diskPct, 100)}%` }}
+                      style={{ width: barWidth(diskPct) }}
                     />
                   </div>
                 </div>
@@ -211,9 +217,9 @@ export const ServerDetailDrawer: React.FC<ServerDetailDrawerProps> = ({
                   servicesList.map((svc) => {
                     const isUp = svc.status === 'UP';
                     const isGo = (svc.stack || '').toLowerCase().includes('go');
-                    const rps = svc.reqPerSecond != null ? `${svc.reqPerSecond} req/s` : '0 req/s';
-                    const lat = svc.p99LatencyMs != null ? `p99 ${svc.p99LatencyMs}ms` : 'p99 0ms';
-                    const err = svc.errorRatePercent != null ? `${svc.errorRatePercent}% err` : '0% err';
+                    const rps = svc.reqPerSecond != null ? `${svc.reqPerSecond} req/s` : `${NO_DATA} req/s`;
+                    const lat = svc.p99LatencyMs != null ? `p99 ${svc.p99LatencyMs}ms` : `p99 ${NO_DATA}`;
+                    const err = svc.errorRatePercent != null ? `${svc.errorRatePercent}% err` : `${NO_DATA} err`;
 
                     return (
                       <div

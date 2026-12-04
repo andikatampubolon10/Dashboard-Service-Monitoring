@@ -3,7 +3,7 @@ import { useNavigate } from 'react-router-dom';
 import { useServices, useBackendHealth, useMetricsSummary } from '../../hooks/useServices';
 import { ErrorState } from '../../components/common/ErrorState';
 import { TableSkeleton } from '../../components/common/LoadingSkeleton';
-import { formatRps, formatNumber } from '../../utils/formatters';
+import { formatRps, formatNumber, formatLatency, formatPercent } from '../../utils/formatters';
 import {
   Search,
   ChevronUp,
@@ -177,8 +177,8 @@ export const ServiceListPage: React.FC = () => {
         if (aUp !== bUp) return sortAsc ? (bUp - aUp) : (aUp - bUp);
       }
 
-      let valA: string | number = (a as unknown as Record<string, string | number>)[sortKey] ?? 0;
-      let valB: string | number = (b as unknown as Record<string, string | number>)[sortKey] ?? 0;
+      let valA: string | number = (a as unknown as Record<string, string | number>)[sortKey] ?? -1; // unmeasured (null) sorts below measured values
+      let valB: string | number = (b as unknown as Record<string, string | number>)[sortKey] ?? -1;
 
       if (typeof valA === 'string' && typeof valB === 'string') {
         return sortAsc ? valA.localeCompare(valB) : valB.localeCompare(valA);
@@ -569,7 +569,7 @@ export const ServiceListPage: React.FC = () => {
 
                           {/* CPU % */}
                           <td className="py-3.5 px-3 text-right font-mono font-semibold text-slate-900 dark:text-slate-100">
-                            {(service.cpuPercent || 0).toFixed(2)}%
+                            {formatPercent(service.cpuPercent)}
                           </td>
 
                           {/* RAM RSS */}
@@ -641,10 +641,10 @@ export const ServiceListPage: React.FC = () => {
                                       <Activity className="w-3.5 h-3.5 text-cyan-500" />
                                     </div>
                                     <div className="text-base font-bold font-mono text-slate-900 dark:text-white">
-                                      {formatRps(service.throughputRps || 0)}
+                                      {formatRps(service.throughputRps)}
                                     </div>
                                     <div className="text-[10px] text-slate-400 font-mono mt-0.5">
-                                      Total Reqs: {formatNumber(service.reqTotal || 0)}
+                                      Total Reqs: {formatNumber(service.reqTotal)}
                                     </div>
                                   </div>
 
@@ -655,10 +655,10 @@ export const ServiceListPage: React.FC = () => {
                                       <span className="text-[10px] font-mono text-cyan-500">P50 / P95 / P99</span>
                                     </div>
                                     <div className="text-sm font-bold font-mono text-slate-900 dark:text-white mt-0.5">
-                                      {Math.round(service.latencyP50Ms || 0)}ms / {Math.round(service.latencyP95Ms || 0)}ms / {Math.round(service.latencyP99Ms || 0)}ms
+                                      {formatLatency(service.latencyP50Ms)} / {formatLatency(service.latencyP95Ms)} / {formatLatency(service.latencyP99Ms)}
                                     </div>
                                     <div className="text-[10px] text-slate-400 font-mono mt-0.5">
-                                      Avg: {Math.round(service.latencyAvgMs || 0)}ms
+                                      Avg: {formatLatency(service.latencyAvgMs)}
                                     </div>
                                   </div>
 
@@ -683,7 +683,7 @@ export const ServiceListPage: React.FC = () => {
                                       <AlertTriangle className="w-3.5 h-3.5 text-rose-500" />
                                     </div>
                                     <div className="text-sm font-bold font-mono text-slate-900 dark:text-white">
-                                      Err Rate: {(service.errorRatePercent || 0).toFixed(2)}%
+                                      Err Rate: {formatPercent(service.errorRatePercent)}
                                     </div>
                                     <div className="text-[10px] text-slate-400 font-mono mt-0.5">
                                       Open FDs: {service.openFds || 0} &bull; Conns: {service.activeConnections || 0}

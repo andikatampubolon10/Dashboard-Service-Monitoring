@@ -1,4 +1,5 @@
 import React from 'react';
+import { NO_DATA } from '../../utils/formatters';
 import { DependencyGraphData, DependencyNode } from '../../types';
 import { useTheme } from '../../context/ThemeContext';
 
@@ -66,12 +67,14 @@ export const DependencyGraph: React.FC<DependencyGraphProps> = ({
             const targetNode = nodes.find((n) => n.id === edge.target);
             if (!sourceNode || !targetNode) return null;
 
-            const x1 = sourceNode.x || 100;
-            const y1 = sourceNode.y || 160;
-            const x2 = targetNode.x || 400;
-            const y2 = targetNode.y || 160;
+            // Boxes are 130x54 and the <line> below adds +60/+25, so these anchors land the line on the
+            // right edge of the source box and the left edge of the target box, both at mid-height.
+            const x1 = (sourceNode.x ?? 100) + 70;
+            const y1 = (sourceNode.y ?? 133) + 2;
+            const x2 = (targetNode.x ?? 400) - 4;
+            const y2 = (targetNode.y ?? 133) + 2;
 
-            const isErrorEdge = edge.errorRatePercent > 1.0;
+            const isErrorEdge = (edge.errorRatePercent ?? 0) > 1.0;
             const strokeColor = isErrorEdge ? '#f43f5e' : isDark ? '#06b6d4' : '#0284c7';
 
             return (
@@ -106,7 +109,7 @@ export const DependencyGraph: React.FC<DependencyGraphProps> = ({
                   fontFamily="monospace"
                   textAnchor="middle"
                 >
-                  {edge.latencyMs}ms ({edge.rps} RPS)
+                  {edge.latencyMs != null ? `${edge.latencyMs} ms` : NO_DATA}{edge.rps != null ? ` (${edge.rps} RPS)` : ''}
                 </text>
               </g>
             );
@@ -114,8 +117,8 @@ export const DependencyGraph: React.FC<DependencyGraphProps> = ({
 
           {/* Draw Nodes */}
           {nodes.map((node) => {
-            const x = node.x || 200;
-            const y = node.y || 150;
+            const x = node.x ?? 200;
+            const y = node.y ?? 150;
             const isTarget = activeServiceId ? node.id === activeServiceId : false;
 
             const borderStroke =
@@ -164,7 +167,9 @@ export const DependencyGraph: React.FC<DependencyGraphProps> = ({
                   fontFamily="monospace"
                   textAnchor="middle"
                 >
-                  {node.rps} RPS &bull; {node.latencyMs}ms
+                  {node.type === 'database'
+                    ? `TCP ${node.latencyMs != null ? `${node.latencyMs} ms` : NO_DATA}`
+                    : `${node.rps != null ? `${node.rps} RPS` : `${NO_DATA} RPS`} • P95 ${node.latencyMs != null ? `${node.latencyMs} ms` : NO_DATA}`}
                 </text>
               </g>
             );

@@ -13,7 +13,7 @@ require('dotenv').config();
 
 const fs = require('fs');
 const path = require('path');
-const { query } = require('../database/db');
+const { query, executeSql, upsert } = require('../database/db');
 
 const METRICS_PATH = process.env.METRICS_PATH || '/metrics';
 const REMOTE_HOST = process.env.REMOTE_HOST || '10.148.218.66';
@@ -191,41 +191,27 @@ async function registerService(service) {
   DYNAMIC_SERVICES.set(service.id, serviceObj);
 
   try {
-    await query(
-      `INSERT INTO registered_services (
-        id, server_id, name, url, metrics_path, stack, description, port, databases_json, is_dynamic, created_at, updated_at
-      ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, 1, NOW(), NOW())
-      ON DUPLICATE KEY UPDATE
-        server_id = VALUES(server_id),
-        name = VALUES(name),
-        url = VALUES(url),
-        metrics_path = VALUES(metrics_path),
-        stack = VALUES(stack),
-        description = VALUES(description),
-        port = VALUES(port),
-        databases_json = VALUES(databases_json),
-        updated_at = NOW()`,
-      [
-        serviceObj.id,
-        serviceObj.serverId,
-        serviceObj.name,
-        serviceObj.url,
-        serviceObj.metricsPath,
-        serviceObj.stack,
-        serviceObj.description,
-        serviceObj.port,
-        JSON.stringify(serviceObj.databases),
-      ]
-    );
+    await upsert('registered_services', {
+      id: serviceObj.id,
+      server_id: serviceObj.serverId,
+      name: serviceObj.name,
+      url: serviceObj.url,
+      metrics_path: serviceObj.metricsPath,
+      stack: serviceObj.stack,
+      description: serviceObj.description,
+      port: serviceObj.port,
+      databases_json: JSON.stringify(serviceObj.databases),
+      is_dynamic: true,
+    });
 
-    // If serverId is present, ensure server's service_ids array in MySQL has this service
+    // If serverId is present, ensure server's service_ids array in the database has this service
     if (serviceObj.serverId) {
-      const serverRes = await query('SELECT service_ids FROM registered_servers WHERE id = ?', [serviceObj.serverId]);
+      const serverRes = await executeSql('SELECT service_ids FROM registered_servers WHERE id = ?', [serviceObj.serverId]);
       if (serverRes.rows && serverRes.rows[0]) {
         let sids = safeParseJson(serverRes.rows[0].service_ids, []);
         if (!sids.includes(serviceObj.id)) {
           sids.push(serviceObj.id);
-          await query('UPDATE registered_servers SET service_ids = ?, updated_at = NOW() WHERE id = ?', [
+          await executeSql('UPDATE registered_servers SET service_ids = ?, updated_at = NOW() WHERE id = ?', [
             JSON.stringify(sids),
             serviceObj.serverId,
           ]);
@@ -233,7 +219,7 @@ async function registerService(service) {
       }
     }
   } catch (err) {
-    console.error(`[services.config] Failed to persist service ${service.id} to MySQL:`, err.message);
+    console.error(`[services.config] Failed to persist service ${service.id} to the database:`, err.message);
   }
 
   syncToLocalJsonBackup();
@@ -258,12 +244,12 @@ async function setServiceDatabases(serviceId, databases) {
   if (svc) {
     svc.databases = Array.isArray(databases) ? databases : [];
     try {
-      await query(
+      await executeSql(
         `UPDATE registered_services SET databases_json = ?, updated_at = NOW() WHERE id = ?`,
         [JSON.stringify(svc.databases), serviceId]
       );
     } catch (err) {
-      console.error(`[services.config] Failed to update databases for service ${serviceId} in MySQL:`, err.message);
+      console.error(`[services.config] Failed to update databases for service ${serviceId} in the database:`, err.message);
     }
 
     syncToLocalJsonBackup();
@@ -278,9 +264,9 @@ async function setServiceDatabases(serviceId, databases) {
  */
 async function removeServicesByServer(serverId) {
   try {
-    await query('DELETE FROM registered_services WHERE server_id = ?', [serverId]);
+    await executeSql('DELETE FROM registered_services WHERE server_id = ?', [serverId]);
   } catch (err) {
-    console.error(`[services.config] Failed to delete services for server ${serverId} from MySQL:`, err.message);
+    console.error(`[services.config] Failed to delete services for server ${serverId} from the database:`, err.message);
   }
 
   for (const [id, svc] of DYNAMIC_SERVICES.entries()) {
@@ -305,7 +291,7 @@ async function updateServicesByServer(serverId, newHost) {
         u.hostname = newHost;
         svc.url = u.toString().replace(/\/$/, '');
 
-        await query('UPDATE registered_services SET url = ?, updated_at = NOW() WHERE id = ?', [svc.url, svc.id]);
+        await executeSql('UPDATE registered_services SET url = ?, updated_at = NOW() WHERE id = ?', [svc.url, svc.id]);
       } catch {
         // ignore malformed URLs
       }

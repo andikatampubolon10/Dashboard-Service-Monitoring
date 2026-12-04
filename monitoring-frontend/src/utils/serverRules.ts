@@ -1,4 +1,5 @@
 import { Server, Service, PlacementRuleResult, ServerComplianceSummary } from '../types';
+import { usedPercent } from './formatters';
 
 /**
  * 5 Aturan Baku Penggabungan & Penempatan Service ke dalam Server Host
@@ -166,10 +167,9 @@ export function validateServicePlacement(
   }
 
   // ─── Rule 5: Resource Headroom Threshold ──────────────────────────────────
-  const memPercent = server.memoryTotalBytes > 0
-    ? Math.round((server.memoryUsedBytes / server.memoryTotalBytes) * 100)
-    : 0;
-  const cpuPercent = Math.round(server.cpuUsagePercent || 0);
+  // Unmeasured resources count as 0 here so the rule does not fire on missing data.
+  const memPercent = usedPercent(server.memoryUsedBytes, server.memoryTotalBytes) ?? 0;
+  const cpuPercent = Math.round(server.cpuUsagePercent ?? 0);
 
   if (memPercent >= 85 || cpuPercent >= 85 || server.status === 'critical') {
     results.push({
@@ -342,9 +342,7 @@ export function evaluateServerCompliance(
   }
 
   // 5. Resource Headroom
-  const memPercent = server.memoryTotalBytes > 0
-    ? Math.round((server.memoryUsedBytes / server.memoryTotalBytes) * 100)
-    : 0;
+  const memPercent = usedPercent(server.memoryUsedBytes, server.memoryTotalBytes) ?? 0;
 
   if (memPercent >= 85 || server.status === 'critical') {
     const msg = `Memori Host Kritis (${memPercent}%): Melebihi batas aman 85%. Berisiko OOM Crash.`;

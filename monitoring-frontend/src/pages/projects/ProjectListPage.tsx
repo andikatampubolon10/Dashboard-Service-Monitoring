@@ -1,4 +1,5 @@
 import React, { useState, useEffect, useMemo } from 'react';
+import { formatPercent } from '../../utils/formatters';
 import { Link } from 'react-router-dom';
 import {
   FolderKanban,
@@ -315,7 +316,7 @@ export const ProjectListPage: React.FC = () => {
                             <Cpu className="w-3 h-3" /> CPU Avg
                           </div>
                           <div className="font-bold text-slate-800 dark:text-slate-200 mt-0.5">
-                            {project.aggregateMetrics.avgCpuPercent}%
+                            {formatPercent(project.aggregateMetrics.avgCpuPercent, 1)}
                           </div>
                         </div>
                         <div className="p-2 rounded bg-slate-50 dark:bg-slate-900/30">
@@ -323,7 +324,7 @@ export const ProjectListPage: React.FC = () => {
                             <Activity className="w-3 h-3" /> RAM Used
                           </div>
                           <div className="font-bold text-slate-800 dark:text-slate-200 mt-0.5">
-                            {project.aggregateMetrics.memoryUsedPercent}%
+                            {formatPercent(project.aggregateMetrics.memoryUsedPercent, 1)}
                           </div>
                         </div>
                         <div className="p-2 rounded bg-slate-50 dark:bg-slate-900/30">
@@ -331,7 +332,7 @@ export const ProjectListPage: React.FC = () => {
                             <HardDrive className="w-3 h-3" /> Disk Used
                           </div>
                           <div className="font-bold text-slate-800 dark:text-slate-200 mt-0.5">
-                            {project.aggregateMetrics.diskUsedPercent}%
+                            {formatPercent(project.aggregateMetrics.diskUsedPercent, 1)}
                           </div>
                         </div>
                       </div>
